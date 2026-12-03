@@ -1,0 +1,6 @@
+database/*.json
+database/*.tmp
+database/*.corrupto-*
+data/*.migrado
+session/
+node_modules/
