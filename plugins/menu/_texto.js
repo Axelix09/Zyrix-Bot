@@ -1,4 +1,4 @@
-import { negrita, cursiva, chica, fuenteTitulo } from '../../src/ui.js'
+import { negrita, cursiva, chica } from '../../src/ui.js'
 import { plural, infoCat, paginar } from './_catalogo.js'
 
 const codigo = (texto) => `\`${texto}\``
@@ -22,22 +22,17 @@ export const porInicial = (comandos, p) => {
 
 const cabeza = (cat) => `${cat.emoji} ${negrita(cat.titulo)}\n${cursiva(cat.resumen)}  ·  ${chica(plural(cat.comandos.length, 'comando'))}`
 
-export const principal = ({ usuario, nombre, comandos, categorias, prefijos, activo, dueno }) =>
+export const principal = ({ usuario, nombre, comandos, categorias, prefijos, activo, dueno, p }) =>
   [
-    negrita(`┏━━•❈ 🤖 ${nombre} ❈•━━┓`),
-    `> 👋 ${negrita(`Hola, ${usuario}`)}`,
+    `👋 hola, ${negrita(usuario)}`,
     '',
-    negrita(`『 📊 ${fuenteTitulo('Estadísticas')} 』`),
-    ...(dueno ? [`▢ 👑 ${negrita('Creador:')} ${dueno}`] : []),
-    `▢ ⚙️ ${negrita('Prefijo:')} [ ${negrita(prefijos[0])} ]`,
-    `▢ ⏱️ ${negrita('Activo:')} ${activo}`,
-    `▢ 📦 ${negrita('Comandos:')} ${comandos}`,
+    `${cursiva('soy')} ${negrita(nombre)}${cursiva(', tenés')} ${negrita(`${comandos} comandos`)} ${cursiva('en')} ${negrita(`${categorias.length} categorías`)}.`,
     '',
-    negrita(`『 📁 ${fuenteTitulo('Categorías')} 』`),
-    ...categorias.map((c) => `▢ ${c.emoji} ${negrita(c.titulo)} · ${plural(c.comandos.length, 'comando')}`),
+    `🔣 ${negrita('prefijos:')} ${prefijos[0]}   ·   ⏱️ ${negrita('activo:')} ${activo}`,
+    ...(dueno ? [`👑 ${negrita('creador:')} ${dueno}`] : []),
     '',
     cursiva('elegí una categoría tocando el botón 👇'),
-    negrita('┗━━━━•❅•°•❈•°•❅•━━━━┛')
+    `${negrita(nombre)} · ${p}menu`
   ].join('\n')
 
 export const directorio = ({ comandos, categorias, p }) =>
