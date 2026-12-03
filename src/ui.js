@@ -1,14 +1,10 @@
-const CHICA = {
-  a: 'ᴀ', b: 'ʙ', c: 'ᴄ', d: 'ᴅ', e: 'ᴇ', f: 'ғ', g: 'ɢ', h: 'ʜ', i: 'ɪ',
-  j: 'ᴊ', k: 'ᴋ', l: 'ʟ', m: 'ᴍ', n: 'ɴ', o: 'ᴏ', p: 'ᴘ', q: 'ǫ', r: 'ʀ',
-  s: 's', t: 'ᴛ', u: 'ᴜ', v: 'ᴠ', w: 'ᴡ', x: 'x', y: 'ʏ', z: 'ᴢ'
-}
+// Cuerpo en sans-serif negrita (𝗮𝗯𝗰) y títulos en negrita serif (𝐀𝐁𝐂),
+// un estilo propio distinto al de otros bots.
+const ALFABETO = 'abcdefghijklmnopqrstuvwxyz'
+const desdeRango = (base) => Object.fromEntries([...ALFABETO].map((letra, i) => [letra, String.fromCodePoint(base + i)]))
 
-const TITULO = {
-  a: 'Ꭺ', b: 'Ᏼ', c: 'Ꮯ', d: 'Ꭰ', e: 'Ꭼ', f: 'Ғ', g: 'Ꮐ', h: 'Ꮋ', i: 'Ꮖ',
-  j: 'Ꭻ', k: 'Ꮶ', l: 'Ꮮ', m: 'Ꮇ', n: 'Ν', o: 'ϴ', p: 'Ꮲ', q: 'Ϙ', r: 'Ꭱ',
-  s: 'Տ', t: 'Ͳ', u: 'Ⴎ', v: 'Ꮩ', w: 'Ꮤ', x: 'Х', y: 'Ꮍ', z: 'Ꮓ'
-}
+const CHICA = desdeRango(0x1d5ee)
+const TITULO = desdeRango(0x1d400)
 
 const mapear = (texto, tabla) =>
   [...String(texto).normalize('NFD')].map((c) => tabla[c.toLowerCase()] ?? c).join('').normalize('NFC')
