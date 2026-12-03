@@ -76,23 +76,42 @@ En el primer arranque, Zyrix mostrará un código de vinculación o solicitará 
 
 ## Configuración
 
-La configuración principal está en [`src/config.js`](src/config.js). Allí puedes cambiar el nombre del bot, prefijos, canal, límites de descargas, economía, mensajes de bienvenida y juegos. Los datos personales no están guardados en el repositorio: se cargan mediante variables de entorno.
+La configuración principal está en [`src/config.js`](src/config.js). Allí puedes cambiar el nombre del bot, prefijos, canal, límites de descargas, economía, mensajes de bienvenida y juegos, además de la lista de dueños del bot.
 
-Por seguridad, los dueños pueden configurarse mediante la variable de entorno `ZYRIX_OWNERS`. Permite varios números separados por comas, sin el signo `+`:
+En esa misma lista `duenos` van los números de los creadores, sin el signo `+`:
+
+```js
+const duenos = ['TU_NUMERO_SIN_SIGNO', 'TU_SEGUNDO_NUMERO_SIN_SIGNO']
+```
+
+Otras variables opcionales de entorno:
 
 ```bash
-export ZYRIX_OWNERS="TU_NUMERO_SIN_SIGNO,TU_SEGUNDO_NUMERO_SIN_SIGNO"
 export ZYRIX_NUMBER="TU_NUMERO_DEL_BOT_SIN_SIGNO"
 export ZYRIX_CHANNEL="https://whatsapp.com/channel/TU_CANAL"
+export ZYRIX_MARCO="japones"
 npm start
 ```
 
-También puedes cambiar la ubicación de la base de datos:
+Las tarjetas del bot rotan entre varios marcos para no repetirse. Si preferís uno fijo, fijalo con `ZYRIX_MARCO`: `japones`, `doble`, `sumitsuki`, `barra`, `linea` o `clasico`.
+
+También puedes cambiar la ubicación de la base de datos local:
 
 ```bash
 export ZYRIX_DATABASE="./database"
 npm start
 ```
+
+### MongoDB (opcional)
+
+Si prefieres guardar los datos en MongoDB, solo agrega la cadena de conexión a tu entorno y no hace falta nada más. Al arrancar, el bot carga el estado de cada store desde la base y sincroniza cada cambio allá, manteniendo además la copia local en `database/` como respaldo:
+
+```bash
+export MONGODB_URI="mongodb+srv://usuario:contraseña@cluster.mongodb.net/zyrix_bot"
+npm start
+```
+
+El nombre de la base sale de la propia URI; si no lo incluye, se usa `zyrix_bot` (configurable con `ZYRIX_MONGODB_DB`). Si MongoDB no está disponible, el bot arranca igual con los archivos locales y reintenta en cada guardado.
 
 La sesión de WhatsApp se guarda en `session/` y los datos modificables en `database/`. Ambos están excluidos del control de versiones.
 

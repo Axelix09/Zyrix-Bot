@@ -1,14 +1,10 @@
-const CHICA = {
-  a: 'ᴀ', b: 'ʙ', c: 'ᴄ', d: 'ᴅ', e: 'ᴇ', f: 'ғ', g: 'ɢ', h: 'ʜ', i: 'ɪ',
-  j: 'ᴊ', k: 'ᴋ', l: 'ʟ', m: 'ᴍ', n: 'ɴ', o: 'ᴏ', p: 'ᴘ', q: 'ǫ', r: 'ʀ',
-  s: 's', t: 'ᴛ', u: 'ᴜ', v: 'ᴠ', w: 'ᴡ', x: 'x', y: 'ʏ', z: 'ᴢ'
-}
+// Cuerpo en sans-serif negrita (𝗮𝗯𝗰) y títulos en negrita serif (𝐀𝐁𝐂),
+// un estilo propio distinto al de otros bots.
+const ALFABETO = 'abcdefghijklmnopqrstuvwxyz'
+const desdeRango = (base) => Object.fromEntries([...ALFABETO].map((letra, i) => [letra, String.fromCodePoint(base + i)]))
 
-const TITULO = {
-  a: 'Ꭺ', b: 'Ᏼ', c: 'Ꮯ', d: 'Ꭰ', e: 'Ꭼ', f: 'Ғ', g: 'Ꮐ', h: 'Ꮋ', i: 'Ꮖ',
-  j: 'Ꭻ', k: 'Ꮶ', l: 'Ꮮ', m: 'Ꮇ', n: 'Ν', o: 'ϴ', p: 'Ꮲ', q: 'Ϙ', r: 'Ꭱ',
-  s: 'Տ', t: 'Ͳ', u: 'Ⴎ', v: 'Ꮩ', w: 'Ꮤ', x: 'Х', y: 'Ꮍ', z: 'Ꮓ'
-}
+const CHICA = desdeRango(0x1d5ee)
+const TITULO = desdeRango(0x1d400)
 
 const mapear = (texto, tabla) =>
   [...String(texto).normalize('NFD')].map((c) => tabla[c.toLowerCase()] ?? c).join('').normalize('NFC')
@@ -42,7 +38,35 @@ export const duracion = (ms) => {
   return [d && `${d}d`, h && `${h}h`, (m || d || h) && `${m}m`, !d && !h && `${s % 60}s`].filter(Boolean).join(' ')
 }
 
-export const tarjeta = (titulo, lineas) =>
-  [`╭─❖ ${negrita(fuenteTitulo(titulo))}`, ...lineas.map((l) => `│ ${l}`), '╰──────────────'].join('\n')
+// Cada tarjeta usa un marco distinto al anterior para que el bot no se vea repetitivo.
+// Se puede fijar uno con ZYRIX_MARCO (japones, doble, sumitsuki, barra, linea, clasico).
+const MARCOS = [
+  { id: 'japones', titulo: (t) => `「 ${t} 」`, linea: (l) => `・${l}`, cierre: () => '〜'.repeat(11) },
+  { id: 'doble', titulo: (t) => `『 ${t} 』`, linea: (l) => `・${l}`, cierre: null },
+  { id: 'sumitsuki', titulo: (t) => `【 ${t} 】`, linea: (l) => `─ ${l}`, cierre: null },
+  { id: 'barra', titulo: (t) => `▎❖ ${t}`, linea: (l) => `▎${l}`, cierre: null },
+  { id: 'linea', titulo: (t) => `─── ❖ ${t} ❖ ───`, linea: (l) => l, cierre: null },
+  { id: 'clasico', titulo: (t) => `╭──❖ ${t}`, linea: (l) => `│ ${l}`, cierre: () => '╰──────────────' }
+]
+
+const marcoFijo = process.env.ZYRIX_MARCO || ''
+let ultimoMarco = -1
+
+const elegirMarco = () => {
+  if (marcoFijo) return MARCOS.find((m) => m.id === marcoFijo) ?? MARCOS[0]
+  let i = ultimoMarco
+  while (i === ultimoMarco) i = Math.floor(Math.random() * MARCOS.length)
+  ultimoMarco = i
+  return MARCOS[i]
+}
+
+export const tarjeta = (titulo, lineas) => {
+  const marco = elegirMarco()
+  return [
+    marco.titulo(negrita(fuenteTitulo(titulo))),
+    ...lineas.map((l) => marco.linea(l)),
+    marco.cierre?.() ?? null
+  ].filter(Boolean).join('\n')
+}
 
 export const barra = (pct, largo = 10) => '█'.repeat(Math.round((Math.min(Math.max(pct, 0), 100) / 100) * largo)).padEnd(largo, '░')

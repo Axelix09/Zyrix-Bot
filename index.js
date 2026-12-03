@@ -3,6 +3,7 @@ import { createBot, vocabularioEs } from '@axel-dev09/zyrix/kit'
 import config from './src/config.js'
 import { instalar as instalarInteractivo } from './src/interactivo.js'
 import { guardarTodo } from './src/store.js'
+import { mongoCerrar } from './src/mongo.js'
 import { instalar as instalarControl } from './src/control.js'
 import { enlazar } from './src/contexto.js'
 
@@ -82,7 +83,7 @@ await start({
     }).finally(() => pluginsListos())
     return () => {
       bot.stop()
-      guardarTodo()
+      Promise.allSettled(guardarTodo()).finally(() => mongoCerrar())
     }
   },
   on: {
