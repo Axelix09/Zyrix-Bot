@@ -1,11 +1,15 @@
-const ALFABETO = 'abcdefghijklmnopqrstuvwxyz'
-const desdeRango = (base) => Object.fromEntries([...ALFABETO].map((letra, i) => [letra, String.fromCodePoint(base + i)]))
+const MAYUSCULAS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+const MINUSCULAS = 'abcdefghijklmnopqrstuvwxyz'
+const desdeRango = (base) => Object.fromEntries([
+  ...[...MAYUSCULAS].map((letra, i) => [letra, String.fromCodePoint(base + i)]),
+  ...[...MINUSCULAS].map((letra, i) => [letra, String.fromCodePoint(base + 26 + i)])
+])
 
-const CHICA = desdeRango(0x1d5ee)
+const CHICA = desdeRango(0x1d5d4)
 const TITULO = desdeRango(0x1d400)
 
 const mapear = (texto, tabla) =>
-  [...String(texto).normalize('NFD')].map((c) => tabla[c.toLowerCase()] ?? c).join('').normalize('NFC')
+  [...String(texto).normalize('NFD')].map((c) => tabla[c] ?? c).join('').normalize('NFC')
 
 export const chica = (t) => mapear(t, CHICA)
 export const fuenteTitulo = (t) => mapear(t, TITULO)
