@@ -38,7 +38,35 @@ export const duracion = (ms) => {
   return [d && `${d}d`, h && `${h}h`, (m || d || h) && `${m}m`, !d && !h && `${s % 60}s`].filter(Boolean).join(' ')
 }
 
-export const tarjeta = (titulo, lineas) =>
-  [`「 ${negrita(fuenteTitulo(titulo))} 」`, ...lineas.map((l) => `・${l}`), '〜'.repeat(11)].join('\n')
+// Cada tarjeta usa un marco distinto al anterior para que el bot no se vea repetitivo.
+// Se puede fijar uno con ZYRIX_MARCO (japones, doble, sumitsuki, barra, linea, clasico).
+const MARCOS = [
+  { id: 'japones', titulo: (t) => `「 ${t} 」`, linea: (l) => `・${l}`, cierre: () => '〜'.repeat(11) },
+  { id: 'doble', titulo: (t) => `『 ${t} 』`, linea: (l) => `・${l}`, cierre: null },
+  { id: 'sumitsuki', titulo: (t) => `【 ${t} 】`, linea: (l) => `─ ${l}`, cierre: null },
+  { id: 'barra', titulo: (t) => `▎❖ ${t}`, linea: (l) => `▎${l}`, cierre: null },
+  { id: 'linea', titulo: (t) => `─── ❖ ${t} ❖ ───`, linea: (l) => l, cierre: null },
+  { id: 'clasico', titulo: (t) => `╭──❖ ${t}`, linea: (l) => `│ ${l}`, cierre: () => '╰──────────────' }
+]
+
+const marcoFijo = process.env.ZYRIX_MARCO || ''
+let ultimoMarco = -1
+
+const elegirMarco = () => {
+  if (marcoFijo) return MARCOS.find((m) => m.id === marcoFijo) ?? MARCOS[0]
+  let i = ultimoMarco
+  while (i === ultimoMarco) i = Math.floor(Math.random() * MARCOS.length)
+  ultimoMarco = i
+  return MARCOS[i]
+}
+
+export const tarjeta = (titulo, lineas) => {
+  const marco = elegirMarco()
+  return [
+    marco.titulo(negrita(fuenteTitulo(titulo))),
+    ...lineas.map((l) => marco.linea(l)),
+    marco.cierre?.() ?? null
+  ].filter(Boolean).join('\n')
+}
 
 export const barra = (pct, largo = 10) => '█'.repeat(Math.round((Math.min(Math.max(pct, 0), 100) / 100) * largo)).padEnd(largo, '░')

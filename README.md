@@ -89,8 +89,11 @@ Otras variables opcionales de entorno:
 ```bash
 export ZYRIX_NUMBER="TU_NUMERO_DEL_BOT_SIN_SIGNO"
 export ZYRIX_CHANNEL="https://whatsapp.com/channel/TU_CANAL"
+export ZYRIX_MARCO="japones"
 npm start
 ```
+
+Las tarjetas del bot rotan entre varios marcos para no repetirse. Si preferís uno fijo, fijalo con `ZYRIX_MARCO`: `japones`, `doble`, `sumitsuki`, `barra`, `linea` o `clasico`.
 
 También puedes cambiar la ubicación de la base de datos local:
 
