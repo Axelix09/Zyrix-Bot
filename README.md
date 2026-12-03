@@ -91,7 +91,7 @@ export ZYRIX_MARCO="japones"
 npm start
 ```
 
-Las tarjetas del bot rotan entre varios marcos para no repetirse. Si preferís uno fijo, fijalo con `ZYRIX_MARCO`: `japones`, `doble`, `sumitsuki`, `barra`, `linea` o `clasico`.
+Las tarjetas del bot alternan entre dos marcos para no repetirse. Si preferís uno fijo, fijalo con `ZYRIX_MARCO`: `japones` o `doble`.
 
 También puedes cambiar la ubicación de la base de datos local:
 

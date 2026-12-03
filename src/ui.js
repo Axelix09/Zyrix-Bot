@@ -38,15 +38,11 @@ export const duracion = (ms) => {
   return [d && `${d}d`, h && `${h}h`, (m || d || h) && `${m}m`, !d && !h && `${s % 60}s`].filter(Boolean).join(' ')
 }
 
-// Cada tarjeta usa un marco distinto al anterior para que el bot no se vea repetitivo.
-// Se puede fijar uno con ZYRIX_MARCO (japones, doble, sumitsuki, barra, linea, clasico).
+// Cada tarjeta alterna entre dos marcos para que el bot no se vea repetitivo.
+// Se puede fijar uno con ZYRIX_MARCO (japones o doble).
 const MARCOS = [
   { id: 'japones', titulo: (t) => `「 ${t} 」`, linea: (l) => `・${l}`, cierre: () => '〜'.repeat(11) },
-  { id: 'doble', titulo: (t) => `『 ${t} 』`, linea: (l) => `・${l}`, cierre: null },
-  { id: 'sumitsuki', titulo: (t) => `【 ${t} 】`, linea: (l) => `─ ${l}`, cierre: null },
-  { id: 'barra', titulo: (t) => `▎❖ ${t}`, linea: (l) => `▎${l}`, cierre: null },
-  { id: 'linea', titulo: (t) => `─── ❖ ${t} ❖ ───`, linea: (l) => l, cierre: null },
-  { id: 'clasico', titulo: (t) => `╭──❖ ${t}`, linea: (l) => `│ ${l}`, cierre: () => '╰──────────────' }
+  { id: 'doble', titulo: (t) => `『 ${t} 』`, linea: (l) => `・${l}`, cierre: null }
 ]
 
 const marcoFijo = process.env.ZYRIX_MARCO || ''
