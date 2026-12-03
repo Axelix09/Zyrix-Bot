@@ -1,10 +1,14 @@
 // Números de los dueños del bot, sin el signo +. Ejemplo: ['5491112345678', '5491187654321'].
 const duenos = []
 
+// Número del bot (sin el signo +) y enlace del canal de anuncios.
+const numero = ''
+const canal = ''
+
 export default {
   nombre: 'Zyrix Bot',
-  canal: process.env.ZYRIX_CHANNEL || '',
-  numero: process.env.ZYRIX_NUMBER || '',
+  canal,
+  numero,
   duenos,
   prefijos: ['%'],
   cooldown: 3,

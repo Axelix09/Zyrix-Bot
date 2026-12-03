@@ -84,11 +84,9 @@ En esa misma lista `duenos` van los números de los creadores, sin el signo `+`:
 const duenos = ['TU_NUMERO_SIN_SIGNO', 'TU_SEGUNDO_NUMERO_SIN_SIGNO']
 ```
 
-Otras variables opcionales de entorno:
+El número del bot y el enlace del canal de anuncios también van en [`src/config.js`](src/config.js), junto a los dueños. Las variables opcionales de entorno que quedan:
 
 ```bash
-export ZYRIX_NUMBER="TU_NUMERO_DEL_BOT_SIN_SIGNO"
-export ZYRIX_CHANNEL="https://whatsapp.com/channel/TU_CANAL"
 export ZYRIX_MARCO="japones"
 npm start
 ```
