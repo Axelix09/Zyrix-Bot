@@ -39,6 +39,6 @@ export const duracion = (ms) => {
 }
 
 export const tarjeta = (titulo, lineas) =>
-  [`╭─❖ ${negrita(fuenteTitulo(titulo))}`, ...lineas.map((l) => `│ ${l}`), '╰──────────────'].join('\n')
+  [`「 ${negrita(fuenteTitulo(titulo))} 」`, ...lineas.map((l) => `・${l}`), '〜'.repeat(11)].join('\n')
 
 export const barra = (pct, largo = 10) => '█'.repeat(Math.round((Math.min(Math.max(pct, 0), 100) / 100) * largo)).padEnd(largo, '░')
