@@ -1,12 +1,12 @@
-const duenos = (process.env.ZYRIX_OWNERS || '5493772455367')
+const duenos = (process.env.ZYRIX_OWNERS || '')
   .split(',')
   .map((x) => x.trim())
   .filter(Boolean)
 
 export default {
   nombre: 'Zyrix Bot',
-  canal: 'https://whatsapp.com/channel/0029VbET5srJZg4F7wo3BJ3F',
-  numero: '',
+  canal: process.env.ZYRIX_CHANNEL || '',
+  numero: process.env.ZYRIX_NUMBER || '',
   duenos,
   prefijos: ['%'],
   cooldown: 3,

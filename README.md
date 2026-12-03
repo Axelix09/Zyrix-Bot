@@ -76,12 +76,14 @@ En el primer arranque, Zyrix mostrará un código de vinculación o solicitará 
 
 ## Configuración
 
-La configuración principal está en [`src/config.js`](src/config.js). Allí puedes cambiar el nombre del bot, prefijos, canal, límites de descargas, economía, mensajes de bienvenida y juegos.
+La configuración principal está en [`src/config.js`](src/config.js). Allí puedes cambiar el nombre del bot, prefijos, canal, límites de descargas, economía, mensajes de bienvenida y juegos. Los datos personales no están guardados en el repositorio: se cargan mediante variables de entorno.
 
 Por seguridad, los dueños pueden configurarse mediante la variable de entorno `ZYRIX_OWNERS`. Permite varios números separados por comas, sin el signo `+`:
 
 ```bash
-export ZYRIX_OWNERS="5493772455367,5490000000000"
+export ZYRIX_OWNERS="TU_NUMERO_SIN_SIGNO,TU_SEGUNDO_NUMERO_SIN_SIGNO"
+export ZYRIX_NUMBER="TU_NUMERO_DEL_BOT_SIN_SIGNO"
+export ZYRIX_CHANNEL="https://whatsapp.com/channel/TU_CANAL"
 npm start
 ```
 
@@ -93,6 +95,10 @@ npm start
 ```
 
 La sesión de WhatsApp se guarda en `session/` y los datos modificables en `database/`. Ambos están excluidos del control de versiones.
+
+## Licencia
+
+Este proyecto se distribuye bajo la [licencia MIT](LICENSE).
 
 ## Uso
 
