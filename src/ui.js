@@ -1,5 +1,3 @@
-// Cuerpo en sans-serif negrita (𝗮𝗯𝗰) y títulos en negrita serif (𝐀𝐁𝐂),
-// un estilo propio distinto al de otros bots.
 const ALFABETO = 'abcdefghijklmnopqrstuvwxyz'
 const desdeRango = (base) => Object.fromEntries([...ALFABETO].map((letra, i) => [letra, String.fromCodePoint(base + i)]))
 
@@ -38,8 +36,6 @@ export const duracion = (ms) => {
   return [d && `${d}d`, h && `${h}h`, (m || d || h) && `${m}m`, !d && !h && `${s % 60}s`].filter(Boolean).join(' ')
 }
 
-// Cada tarjeta alterna entre dos marcos para que el bot no se vea repetitivo.
-// Se puede fijar uno con ZYRIX_MARCO (japones o doble).
 const MARCOS = [
   { id: 'japones', titulo: (t) => `「 ${t} 」`, linea: (l) => `・${l}`, cierre: () => '〜'.repeat(11) },
   { id: 'doble', titulo: (t) => `『 ${t} 』`, linea: (l) => `・${l}`, cierre: null }

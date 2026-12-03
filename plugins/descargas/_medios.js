@@ -45,7 +45,6 @@ export const esUrlPublica = (texto) => {
   }
 }
 
-// WhatsApp recibe un archivo local; si falla ese envío, usamos el Buffer como respaldo.
 const CARPETA = join(tmpdir(), 'zyrix-descargas')
 const VIDA_TMP = 60 * 60 * 1000
 
@@ -53,7 +52,6 @@ let preparada
 
 const prepararCarpeta = () =>
   (preparada ??= mkdir(CARPETA, { recursive: true }).then(async () => {
-    // Limpia archivos que quedaron de una descarga interrumpida.
     for (const nombre of await readdir(CARPETA).catch(() => [])) {
       const ruta = join(CARPETA, nombre)
       const info = await stat(ruta).catch(() => null)
@@ -112,7 +110,6 @@ export const descargarTmp = async (url, { headers = {}, maxMB = limiteMB(), ext 
   return archivo
 }
 
-// Esta variante mantiene la API antigua y borra el temporal al terminar.
 export const descargarBuffer = async (url, { headers = {}, maxMB = limiteMB(), ext } = {}) => {
   const archivo = await descargarTmp(url, { headers, maxMB, ext: ext || extensionDe(url, null, 'bin') })
   try {
@@ -122,7 +119,6 @@ export const descargarBuffer = async (url, { headers = {}, maxMB = limiteMB(), e
   }
 }
 
-// Primero intentamos enviar el temporal y luego el Buffer; nunca una URL directa.
 const conTmp = async (url, enviar, { headers, ext, maxMB } = {}) => {
   const archivo = await descargarTmp(url, { headers, maxMB, ext })
   try {

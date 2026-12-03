@@ -3,7 +3,6 @@ import { rutaDatabase } from './rutas.js'
 import { crearStore } from './store.js'
 import { sumar } from './economia.js'
 
-// El estado de los juegos queda separado del resto para que sobreviva a los reinicios.
 const almacen = crearStore(rutaDatabase('juegos.json'))
 const d = almacen.datos
 d.grupos ??= {}
@@ -19,7 +18,6 @@ export const limites = () => ({
   ...config.juegos
 })
 
-// Se puede cambiar el reloj en los tests sin tocar Date global.
 export const reloj = { ahora: () => new Date() }
 
 const diaDe = (fecha) => {
@@ -34,7 +32,6 @@ export const diaLocal = () => diaDe(reloj.ahora())
 
 const DIA_MS = 86400000
 
-// Guardamos el lunes de la semana como identificador del ranking.
 const lunesDe = (dia) => {
   const [a, m, n] = dia.split('-').map(Number)
   const t = Date.UTC(a, m - 1, n)
@@ -52,7 +49,6 @@ const grupoDe = (chat) => {
   return g
 }
 
-// Al cambiar de semana se entregan los premios y se limpia la tabla.
 export const cerrarSemana = (chat) => {
   if (!String(chat).endsWith('@g.us')) return null
   const g = grupoDe(chat)
@@ -78,7 +74,6 @@ export const cerrarSemana = (chat) => {
   }
 }
 
-// El premio respeta el límite diario, pero los puntos siguen contando.
 export const premiar = (chat, id, juego, premio, { puntos = 1, victoria = false } = {}) => {
   const cierre = cerrarSemana(chat)
   const dia = diaLocal()
@@ -120,7 +115,6 @@ export const tablaGlobal = (n = 10) =>
 
 export const semanaDe = (chat) => d.grupos[chat]?.semana || semanaLocal()
 
-// Evita repetir opciones recientes, incluso después de reiniciar el bot.
 export const recordar = (clave, memoria) => {
   const lista = (d.historial[clave] ??= [])
   return {

@@ -23,7 +23,6 @@ const activos = new Set()
 
 const textoPremio = (res) => `▲ ${dinero(res.pagado)}${res.apuesta ? ' (apuesta)' : ''}`
 
-// La partida devuelve cómo terminó y quién ganó, si corresponde.
 const partida = async (m, jugadores, apuesta, vuelta) => {
   const celdas = Array(9).fill(null)
   let actualTurno = 0
@@ -88,7 +87,6 @@ export default {
         const r = await partida(m, jugadores, ap.n, vuelta)
         if (r.fin === 'tiempo' || vuelta === REVANCHAS) break
         if (!(await pedirRevancha(m.chat, [m.sender, rival]))) break
-        // En la revancha empieza quien perdió; en un empate empieza el otro jugador.
         const primero = r.perdedor || jugadores[1].jid
         const segundo = primero === m.sender ? rival : m.sender
         jugadores = [{ jid: primero, marca: '❌' }, { jid: segundo, marca: '⭕' }]

@@ -1,13 +1,11 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
-// data contiene contenido fijo; database guarda el estado que cambia mientras el bot funciona.
 export const CARPETA_DATA = './data'
 export const CARPETA_DATABASE = process.env.ZYRIX_DATABASE || './database'
 
 let avisada = false
 
-// Las instalaciones antiguas pueden migrar sus datos sin perder el archivo original.
 export const rutaDatabase = (nombre) => {
   const destino = path.join(CARPETA_DATABASE, nombre)
   const viejo = path.join(CARPETA_DATA, nombre)

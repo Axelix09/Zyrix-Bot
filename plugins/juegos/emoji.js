@@ -4,7 +4,6 @@ import { mascara } from './_juegos.js'
 
 const ACERTIJOS = JSON.parse(readFileSync(new URL('../../data/emoji.json', import.meta.url), 'utf8'))
 
-// Estos alias se usan para filtrar los acertijos por categoría.
 const FILTROS = { pelicula: 'Película', peliculas: 'Película', serie: 'Serie / Anime', series: 'Serie / Anime', anime: 'Serie / Anime', juego: 'Videojuego', juegos: 'Videojuego', videojuego: 'Videojuego', argentina: 'Argentina', variado: 'Variado' }
 
 const SPEC = {

@@ -8,7 +8,6 @@ const PAISES = JSON.parse(readFileSync(new URL('../../data/banderas.json', impor
 
 const CONTINENTES = ['América', 'Europa', 'Asia', 'África', 'Oceanía']
 
-// Aceptamos las formas más comunes de escribir cada continente.
 const SINONIMOS = {
   'América': ['america', 'las americas', 'americas'],
   'Norteamérica': ['norteamerica', 'america del norte', 'norte america', 'america norte'],

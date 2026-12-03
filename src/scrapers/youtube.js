@@ -565,4 +565,3 @@ export async function ytv(query) {
   return ytDownload(query, 'video');
 }
 
-// Este scraper también cubre enlaces cortos de YouTube.
