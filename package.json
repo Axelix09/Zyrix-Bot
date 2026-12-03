@@ -15,6 +15,7 @@
     "@axel-dev09/zyrix": "git+https://github.com/Axelix09/zyrix.git",
     "axios": "^1.7.7",
     "cheerio": "^1.0.0",
+    "mongodb": "^6.9.0",
     "node-fetch": "^3.3.2",
     "yt-search": "^2.12.1"
   }

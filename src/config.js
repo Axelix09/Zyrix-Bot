@@ -1,7 +1,5 @@
-const duenos = (process.env.ZYRIX_OWNERS || '')
-  .split(',')
-  .map((x) => x.trim())
-  .filter(Boolean)
+// Números de los dueños del bot, sin el signo +. Ejemplo: ['5491112345678', '5491187654321'].
+const duenos = []
 
 export default {
   nombre: 'Zyrix Bot',
