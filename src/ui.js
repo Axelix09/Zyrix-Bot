@@ -12,7 +12,7 @@ const mapear = (texto, tabla) =>
   [...String(texto).normalize('NFD')].map((c) => tabla[c] ?? c).join('').normalize('NFC')
 
 export const chica = (t) => mapear(t, CHICA)
-export const fuenteTitulo = (t) => mapear(t, TITULO)
+export const fuenteTitulo = (t) => mapear(String(t).toUpperCase(), TITULO)
 
 export const negrita = (t) => `*${t}*`
 export const cursiva = (t) => `_${t}_`
