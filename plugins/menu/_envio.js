@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { sock, cfg } from '../../src/contexto.js'
 import { partir } from './_texto.js'
+import { conLetras } from '../../src/ui.js'
 
 const ruta = (nombre) => fileURLToPath(new URL(`../../assets/${nombre}`, import.meta.url))
 
@@ -40,14 +41,14 @@ export const citar = (m) => (esRespuesta(m) ? undefined : m.event)
 
 export const enviarTexto = async (m, texto) => {
   const partes = partir(texto)
-  for (const [i, parte] of partes.entries()) await sock.sendText(m.chat, parte, { quoted: i === 0 ? citar(m) : undefined })
+  for (const [i, parte] of partes.entries()) await sock.sendText(m.chat, conLetras(parte), { quoted: i === 0 ? citar(m) : undefined })
 }
 
 export const enviarInteractivo = async (m, { imagen, texto, botones }) => {
   const foto = await cargarImagen(imagen)
   return sock.sendInteractive(m.chat, {
     ...(foto ? { image: foto } : {}),
-    text: texto,
+    text: conLetras(texto),
     footer: `${cfg.nombre} · ${cfg.prefijos[0]}menu`,
     buttons: botones,
     quoted: citar(m)

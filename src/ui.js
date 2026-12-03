@@ -6,6 +6,7 @@ const desdeRango = (base) => Object.fromEntries([
 ])
 
 const CHICA = desdeRango(0x1d5a0)
+const CHICA_NEGRA = desdeRango(0x1d5d4)
 const TITULO = desdeRango(0x1d400)
 
 const mapear = (texto, tabla) =>
@@ -28,6 +29,7 @@ export const conLetras = (texto) => {
   const restaurar = (_, indice) => reservas[Number(indice)] ?? ''
   return String(texto)
     .replace(PROTEGIDOS, protegido)
+    .replace(/\*([^*\n]+)\*/g, (_, dentro) => `*${mapear(dentro, CHICA_NEGRA)}*`)
     .replace(/[A-Za-zÀ-ÿ]+/g, (palabra) => chica(palabra))
     .replace(/\u0000(\d+)\u0000/g, restaurar)
 }

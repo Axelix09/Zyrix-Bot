@@ -21,13 +21,14 @@ const datos = (m, categorias, p) => ({
   categorias: categorias.length,
   prefijos: cfg.prefijos,
   activo: duracion(Date.now() - bot.startedAt),
+  dueno: cfg.duenos[0] ? `wa.me/${cfg.duenos[0]}` : '',
   p
 })
 
 export const enviarPrincipal = (m, categorias, p) =>
   conRespaldo('la lista', () => enviarInteractivo(m, {
     imagen: IMAGENES.principal,
-    texto: principal(datos(m, categorias, p)),
+    texto: principal({ ...datos(m, categorias, p), categorias }),
     botones: [botonLista(`📂 ${chica('categorías')}`, seccionesCategorias(categorias, p))]
   }), () => enviarTexto(m, directorio({ ...datos(m, categorias, p), categorias })))
 
