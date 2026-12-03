@@ -5,7 +5,7 @@ const desdeRango = (base) => Object.fromEntries([
   ...[...MINUSCULAS].map((letra, i) => [letra, String.fromCodePoint(base + 26 + i)])
 ])
 
-const CHICA = desdeRango(0x1d5d4)
+const CHICA = desdeRango(0x1d5a0)
 const TITULO = desdeRango(0x1d400)
 
 const mapear = (texto, tabla) =>
