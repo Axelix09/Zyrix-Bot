@@ -1,11 +1,12 @@
 import { MongoClient } from 'mongodb'
 
-const uri = process.env.MONGODB_URI || process.env.ZYRIX_MONGODB_URI || ''
+const uri = (process.env.MONGODB_URI || process.env.ZYRIX_MONGODB_URI || '').trim()
+const esValida = /^mongodb(\+srv)?:\/\//.test(uri)
 
 let promesaDb = null
 let cliente = null
 
-export const mongoActivo = () => Boolean(uri)
+export const mongoActivo = () => esValida
 
 const nombreDb = () => {
   try {
