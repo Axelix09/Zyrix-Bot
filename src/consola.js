@@ -1,5 +1,22 @@
 import fs from 'node:fs'
-import { fuenteTitulo } from './ui.js'
+
+const ARTE = [
+  '███████╗██╗   ██╗██████╗ ██╗  ██╗██╗  ██╗',
+  '╚══███╔╝╚██╗ ██╔╝██╔══██╗╚██╗██╔╝╚██╗██╔╝',
+  '  ███╔╝  ╚████╔╝ ██████╔╝ ╚███╔╝  ╚███╔╝',
+  ' ███╔╝    ╚██╔╝  ██╔══██╗ ██╔██╗  ██╔██╗',
+  '███████╗   ██║   ██║  ██║██╔╝ ██╗██╔╝ ██╗',
+  '╚═════╝    ╚═╝   ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝'
+]
+
+const PALETA = [
+  [255, 60, 120],
+  [255, 120, 60],
+  [255, 200, 60],
+  [80, 220, 120],
+  [60, 180, 255],
+  [170, 100, 255]
+]
 
 const sinColor = () => Boolean(process.env.NO_COLOR)
 
@@ -17,21 +34,31 @@ const rgb = (r, g, b, texto) =>
       ? `\x1b[38;2;${r};${g};${b}m${texto}\x1b[0m`
       : `\x1b[38;5;${nivel256(r, g, b)}m${texto}\x1b[0m`
 
-const DE = [255, 70, 200]
-const A = [70, 225, 255]
-
-const gradiente = (texto, i, total) => {
-  const t = total <= 1 ? 0 : i / (total - 1)
-  const r = Math.round(DE[0] + (A[0] - DE[0]) * t)
-  const g = Math.round(DE[1] + (A[1] - DE[1]) * t)
-  const b = Math.round(DE[2] + (A[2] - DE[2]) * t)
-  return rgb(r, g, b, texto)
+const colorEn = (t) => {
+  const x = Math.min(Math.max(t, 0), 1) * (PALETA.length - 1)
+  const i = Math.min(Math.floor(x), PALETA.length - 2)
+  const f = x - i
+  const [r1, g1, b1] = PALETA[i]
+  const [r2, g2, b2] = PALETA[i + 1]
+  return [
+    Math.round(r1 + (r2 - r1) * f),
+    Math.round(g1 + (g2 - g1) * f),
+    Math.round(b1 + (b2 - b1) * f)
+  ]
 }
 
-const degradado = (texto) =>
-  [...texto].map((ch, i) => gradiente(ch, i, texto.length)).join('')
-
-const BARRA = '━'.repeat(42)
+const arteColor = () => {
+  const total = ARTE.join('').replace(/[^█╔╗╚╝║═]/g, '').length
+  let n = 0
+  return ARTE.map((linea) =>
+    [...linea].map((ch) => {
+      if (!/[█╔╗╚╝║═]/.test(ch)) return ch
+      n += 1
+      const [r, g, b] = colorEn(n / total)
+      return rgb(r, g, b, ch)
+    }).join('')
+  )
+}
 
 const version = () => {
   try {
@@ -41,26 +68,23 @@ const version = () => {
   }
 }
 
-const fila = (clave, valor) => `  ${c(90, clave.padEnd(10))}${c(97, valor)}`
+const punto = () => c(90, '  ·  ')
 
 export const banner = ({ nombre, prefijos, duenos, mongo }) => {
-  const titulo = degradado(fuenteTitulo(nombre))
-  const lineas = [
-    '',
-    `  ${degradado(BARRA)}`,
-    '',
-    `     ${titulo}${c(90, `   v${version()}`)}`,
-    '',
-    `  ${degradado(BARRA)}`,
-    '',
-    fila('PREFIJO', prefijos.join('  ')),
-    fila('DUENOS', duenos.length ? duenos.join(', ') : '—'),
-    fila('DATOS', mongo ? 'MongoDB' : 'archivos locales'),
-    fila('NODE', process.version),
-    fila('HORA', new Date().toLocaleTimeString('es-AR')),
-    ''
+  const piezas = [
+    c(93, `⚡ ${prefijos.join(' ')}`),
+    c(97, `${duenos.length} dueño${duenos.length === 1 ? '' : 's'}`),
+    mongo ? c(96, '💾 MongoDB') : c(96, '💾 archivos locales'),
+    c(92, `🟢 ${process.version}`),
+    c(90, `v${version()}`)
   ]
-  console.log(lineas.join('\n'))
+  console.log([
+    '',
+    ...arteColor().map((l) => '  ' + l),
+    '',
+    '  ' + piezas.join(punto()),
+    ''
+  ].join('\n'))
 }
 
 export const ok = (texto) => console.log(`${c(92, '  ✔')} ${c(97, texto)}`)
