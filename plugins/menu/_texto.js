@@ -22,7 +22,7 @@ export const porInicial = (comandos, p) => {
 
 const cabeza = (cat) => `${cat.emoji} ${negrita(cat.titulo)}\n${cursiva(cat.resumen)}  ·  ${chica(plural(cat.comandos.length, 'comando'))}`
 
-export const principal = ({ usuario, nombre, comandos, categorias, prefijos, activo, dueno }) =>
+export const principal = ({ usuario, nombre, comandos, prefijos, activo, dueno }) =>
   [
     negrita(`┏━━•❈ 🤖 ${nombre} ❈•━━┓`),
     `> 👋 ${negrita(`Hola, ${usuario}`)}`,
@@ -33,9 +33,7 @@ export const principal = ({ usuario, nombre, comandos, categorias, prefijos, act
     `▢ ⏱️ ${negrita(chica('activo'))}: ${activo}`,
     `▢ 📦 ${negrita(chica('comandos'))}: ${comandos}`,
     '',
-    `『 📁 ${fuenteTitulo('Categorías')} 』`,
-    ...categorias.map((c) => `▢ ${c.emoji} ${fuenteTitulo(c.titulo)} · ${c.comandos.length} ${chica('comandos')}`),
-    '',
+    cursiva('elegí una categoría tocando el botón 👇'),
     negrita('┗━━━━•❅•°•❈•°•❅•━━━━┛')
   ].join('\n')
 

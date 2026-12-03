@@ -28,7 +28,7 @@ const datos = (m, categorias, p) => ({
 export const enviarPrincipal = (m, categorias, p) =>
   conRespaldo('la lista', () => enviarInteractivo(m, {
     imagen: IMAGENES.principal,
-    texto: principal({ ...datos(m, categorias, p), categorias }),
+    texto: principal(datos(m, categorias, p)),
     botones: [botonLista(`📂 ${chica('categorías')}`, seccionesCategorias(categorias, p))]
   }), () => enviarTexto(m, directorio({ ...datos(m, categorias, p), categorias })))
 
