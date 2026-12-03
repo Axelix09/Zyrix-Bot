@@ -47,7 +47,7 @@ export const crearStore = (archivo, { espera = 2000 } = {}) => {
       console.error(`[store ${archivo}]`, error.message)
     }
     escribiendo = false
-    if (revision > guardada && !fallo) programar()
+    if (revision > guardada) programar()
   }
 
   const programar = () => {

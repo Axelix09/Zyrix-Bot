@@ -73,10 +73,23 @@ const extensionDe = (url, nombre, porDefecto) => {
 
 const borrar = (...archivos) => Promise.all(archivos.flat().filter(Boolean).map((a) => rm(a, { force: true }).catch(() => {})))
 
+const fetchPublica = async (url, opciones) => {
+  let actual = url
+  for (let intento = 0; intento < 6; intento++) {
+    if (!esUrlPublica(actual)) throw new Error('La dirección del archivo no es válida.')
+    const respuesta = await fetch(actual, { ...opciones, redirect: 'manual' })
+    if (respuesta.status < 300 || respuesta.status >= 400) return respuesta
+    const destino = respuesta.headers.get('location')
+    if (!destino) throw new Error('El servidor devolvió una redirección sin destino.')
+    actual = new URL(destino, actual).href
+  }
+  throw new Error('El servidor encadenó demasiadas redirecciones.')
+}
+
 export const descargarTmp = async (url, { headers = {}, maxMB = limiteMB(), ext = 'bin' } = {}) => {
   if (!esUrlPublica(url)) throw new Error('La dirección del archivo no es válida.')
   await prepararCarpeta()
-  const respuesta = await fetch(url, { headers: { 'User-Agent': AGENTE, ...headers }, signal: AbortSignal.timeout(120000) })
+  const respuesta = await fetchPublica(url, { headers: { 'User-Agent': AGENTE, ...headers }, signal: AbortSignal.timeout(120000) })
   if (!respuesta.ok) throw new Error(`El servidor del archivo respondió ${respuesta.status}.`)
   if (Number(respuesta.headers.get('content-length') || 0) > maxMB * MB) throw new Error(`El archivo supera los ${maxMB} MB.`)
   if (!respuesta.body) throw new Error('El servidor del archivo no devolvió datos.')

@@ -20,7 +20,17 @@ export const orden = Object.keys(CATEGORIAS)
 
 export const cache = new Map()
 
+export const POR_PAGINA = 15
+
 export const plural = (n, singular, pluralForma = `${singular}s`) => `${n} ${n === 1 ? singular : pluralForma}`
+
+export const paginar = (lista, pagina = 1, porPagina = POR_PAGINA) => {
+  const paginas = Math.max(Math.ceil(lista.length / porPagina), 1)
+  const valor = Number(pagina)
+  const actual = Number.isInteger(valor) && valor > 0 ? Math.min(valor, paginas) : 1
+  const desde = (actual - 1) * porPagina
+  return { actual, paginas, items: lista.slice(desde, desde + porPagina) }
+}
 
 export const infoCat = (clave) => {
   const base = CATEGORIAS[clave] || { emoji: '📁', titulo: clave, resumen: 'más comandos' }

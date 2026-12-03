@@ -1,5 +1,5 @@
 import { negrita, cursiva, chica } from '../../src/ui.js'
-import { plural, infoCat } from './_catalogo.js'
+import { plural, infoCat, paginar } from './_catalogo.js'
 
 const codigo = (texto) => `\`${texto}\``
 
@@ -37,13 +37,16 @@ export const directorio = ({ comandos, categorias, p }) =>
     cursiva(`${chica('buscá con')} ${p}buscar <palabra>  ·  ${chica('detalle:')} ${p}menu <comando>`)
   ].join('\n\n')
 
-export const paginaCategoria = ({ cat, p }) => {
+export const paginaCategoria = ({ cat, pagina = 1, p }) => {
   if (cat.indice) {
     return [cabeza(cat), porInicial(cat.comandos, p), cursiva(cat.ayuda ? cat.ayuda(p) : `${chica('detalle de uno:')} ${p}menu <comando>`)].join('\n\n')
   }
+  const paginaActual = paginar(cat.comandos, pagina)
+  const lista = paginaActual.items.map((c) => lineaComando(c, p)).join('\n')
+  const navegacion = paginaActual.paginas > 1 ? `\n\nPágina ${paginaActual.actual}/${paginaActual.paginas}` : ''
   return [
     cabeza(cat),
-    cat.comandos.map((c) => lineaComando(c, p)).join('\n'),
+    lista + navegacion,
     cursiva(`${chica('detalle de uno:')} ${p}menu <comando>`)
   ].join('\n\n')
 }
@@ -94,12 +97,22 @@ export const partir = (texto, limite = 3500) => {
       actual = actual ? `${actual}${separador}${bloque}` : bloque
     }
   }
+  const agregarLargo = (bloque) => {
+    let restante = bloque
+    while (restante.length > limite) {
+      const salto = restante.lastIndexOf('\n', limite)
+      const corte = salto > 0 ? salto : limite
+      agregar(restante.slice(0, corte), '\n')
+      restante = restante.slice(salto > 0 ? corte + 1 : corte)
+    }
+    if (restante) agregar(restante, '\n')
+  }
   for (const bloque of texto.split('\n\n')) {
     if (bloque.length <= limite) {
       agregar(bloque, '\n\n')
       continue
     }
-    for (const linea of bloque.split('\n')) agregar(linea.slice(0, limite), '\n')
+    for (const linea of bloque.split('\n')) agregarLargo(linea)
   }
   if (actual) partes.push(actual)
   return partes
