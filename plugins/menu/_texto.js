@@ -3,6 +3,8 @@ import { plural, infoCat, paginar } from './_catalogo.js'
 
 const codigo = (texto) => `\`${texto}\``
 
+export const LEER_MAS = String.fromCharCode(8206).repeat(4001)
+
 export const corto = (texto, largo) => {
   if (texto.length <= largo) return texto
   const corte = texto.lastIndexOf(' ', largo - 1)
@@ -40,6 +42,7 @@ export const principal = ({ usuario, nombre, comandos, prefijos, activo, dueno }
 export const directorio = ({ comandos, categorias, p }) =>
   [
     `📚 ${negrita(chica('directorio'))}  ·  ${chica(plural(comandos, 'comando'))}`,
+    LEER_MAS,
     categorias.map((c) => `${c.emoji} ${negrita(c.titulo)} · ${c.comandos.length}\n${cursiva(c.resumen)}  ›  ${p}menu ${c.clave}`).join('\n'),
     cursiva(`${chica('buscá con')} ${p}buscar <palabra>  ·  ${chica('detalle:')} ${p}menu <comando>`)
   ].join('\n\n')
@@ -82,6 +85,7 @@ export const detalle = ({ entrada, p, espera }) => {
 export const todoEnTexto = ({ comandos, categorias, p }) =>
   [
     `📜 ${negrita(chica('todos los comandos'))}  ·  ${comandos}`,
+    LEER_MAS,
     ...categorias.map((c) => `${c.emoji} ${negrita(c.titulo)} (${c.comandos.length})\n${c.comandos.map((x) => codigo(`${p}${x.names[0]}`)).join('  ')}`),
     cursiva(`${chica('detalle de uno:')} ${p}menu <comando>  ·  ${chica('búsqueda:')} ${p}buscar <palabra>`)
   ].join('\n\n')

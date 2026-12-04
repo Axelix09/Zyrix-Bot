@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { sock, cfg } from '../../src/contexto.js'
-import { partir } from './_texto.js'
+import { partir, LEER_MAS } from './_texto.js'
 import { conLetras } from '../../src/ui.js'
 
 const ruta = (nombre) => fileURLToPath(new URL(`../../assets/${nombre}`, import.meta.url))
@@ -40,7 +40,7 @@ export const esRespuesta = (m) => {
 export const citar = (m) => (esRespuesta(m) ? undefined : m.event)
 
 export const enviarTexto = async (m, texto) => {
-  const partes = partir(texto)
+  const partes = texto.includes(LEER_MAS) ? [texto] : partir(texto)
   for (const [i, parte] of partes.entries()) await sock.sendText(m.chat, conLetras(parte), { quoted: i === 0 ? citar(m) : undefined })
 }
 
