@@ -281,6 +281,16 @@ function safeFilename(title, type) {
   return `${base}.${type === 'audio' ? 'mp3' : 'mp4'}`;
 }
 
+function entryDeItag(itag) {
+  if (AUDIO_ITAGS.has(itag)) {
+    return { type: 'audio', quality: '128kbps', label: '\ud83c\udfb5 Audio MP3 (128kbps)', sortKey: 1 };
+  }
+  if (VIDEO_ITAGS[itag]) {
+    return { type: 'video', ...VIDEO_ITAGS[itag] };
+  }
+  return null;
+}
+
 function parseFormats(previewHtml) {
   const decodedHtml = previewHtml
     .replace(/&amp;/g, '&').replace(/&#038;/g, '&')
@@ -288,22 +298,41 @@ function parseFormats(previewHtml) {
     .replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 
   const formatsMap = new Map();
-  const gvLinks = decodedHtml.match(/https?:\/\/[a-z0-9.-]*googlevideo\.com\/videoplayback\?[^"'\s]+/gi) || [];
 
-  for (const url of gvLinks) {
-    const itagMatch = url.match(/[?&]itag=(\d+)/);
+  for (const optionTag of decodedHtml.match(/<option[^>]*data-kind="[^"]+"[^>]*>/g) || []) {
+    const kind = (optionTag.match(/data-kind="([^"]+)"/) || [])[1] || '';
+    const dataUrl = (optionTag.match(/data-url="([^"]+)"/) || [])[1] || '';
+    const forceUrl = (optionTag.match(/data-force="([^"]+)"/) || [])[1] || '';
+    const itagMatch = dataUrl.match(/[?&]itag=(\d+)/);
     const itag = itagMatch ? itagMatch[1] : '0';
 
     let entry = null;
-    if (AUDIO_ITAGS.has(itag)) {
-      entry = { type: 'audio', quality: '128kbps', label: '🎵 Audio MP3 (128kbps)', sortKey: 1 };
-    } else if (VIDEO_ITAGS[itag]) {
-      entry = { type: 'video', ...VIDEO_ITAGS[itag] };
+    if (kind.startsWith('audio')) {
+      entry = { type: 'audio', quality: '128kbps', label: '\ud83c\udfb5 Audio MP3 (128kbps)', sortKey: 1 };
+    } else if (kind === 'video+audio') {
+      entry = VIDEO_ITAGS[itag]
+        ? { type: 'video', ...VIDEO_ITAGS[itag] }
+        : { type: 'video', quality: '360p', label: 'Video 360p (Baja)', sortKey: 2 };
     }
     if (!entry) continue;
 
     if (!formatsMap.has(entry.quality)) {
-      formatsMap.set(entry.quality, { ...entry, url });
+      formatsMap.set(entry.quality, { ...entry, url: forceUrl || dataUrl });
+    }
+  }
+
+  if (formatsMap.size === 0) {
+    const gvLinks = decodedHtml.match(/https?:\/\/[a-z0-9.-]*googlevideo\.com\/videoplayback\?[^("'\s)]+/gi) || [];
+
+    for (const url of gvLinks) {
+      const itagMatch = url.match(/[?&]itag=(\d+)/);
+      const itag = itagMatch ? itagMatch[1] : '0';
+      const entry = entryDeItag(itag);
+      if (!entry) continue;
+
+      if (!formatsMap.has(entry.quality)) {
+        formatsMap.set(entry.quality, { ...entry, url });
+      }
     }
   }
 
@@ -315,7 +344,7 @@ function parseFormats(previewHtml) {
       formatsMap.set('video', {
         type: 'video',
         quality: 'unknown',
-        label: '📹 Video Descargable',
+        label: '\ud83d\udcf9 Video Descargable',
         url: fdLinks[0],
         sortKey: 5
       });
