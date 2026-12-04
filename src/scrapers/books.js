@@ -66,7 +66,7 @@ async function fetchLectulandia(endpoint) {
 }
 
 export async function bookSearch(query, limit = 10) {
-  const { data, base } = await fetchLectulandia(`/search/${encodeURIComponent(query)}`);
+  const { data, base } = await fetchLectulandia(`/?s=${encodeURIComponent(query)}`);
   const $ = cheerio.load(data);
   const results = [];
   
