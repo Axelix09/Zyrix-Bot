@@ -33,11 +33,11 @@ function esEnlacePin(input) {
   return input.includes('pinterest.com/pin/') || input.includes('pin.it/');
 }
 
-async function pedirBusqueda(query, pageSize) {
+async function pedirBusqueda(query, pageSize, scope = 'pins') {
   const { cookies, csrf } = await obtenerSesion();
   const sourceUrl = `/search/pins/?q=${encodeURIComponent(query)}`;
   const data = JSON.stringify({
-    options: { query, scope: 'pins', page_size: pageSize, bookmarks: [], no_fetch_context_on_feed: false },
+    options: { query, scope, page_size: pageSize, bookmarks: [], no_fetch_context_on_feed: false },
     context: {}
   });
   return axios.get('https://www.pinterest.com/resource/BaseSearchResource/get/', {
@@ -58,12 +58,12 @@ async function pedirBusqueda(query, pageSize) {
   });
 }
 
-async function buscarPines(query, pageSize) {
-  let res = await pedirBusqueda(query, pageSize);
+async function buscarPines(query, pageSize, scope = 'pins') {
+  let res = await pedirBusqueda(query, pageSize, scope);
   let results = res.data?.resource_response?.data?.results;
   if (!Array.isArray(results) || !results.length) {
     _sesion = null;
-    res = await pedirBusqueda(query, pageSize);
+    res = await pedirBusqueda(query, pageSize, scope);
     results = res.data?.resource_response?.data?.results;
   }
   if (!Array.isArray(results) || !results.length) throw new Error('Sin resultados en Pinterest.');
@@ -98,7 +98,12 @@ function extraerVideos(results, limit) {
 export async function pinvid(input, limit = 5) {
   if (typeof input !== 'string' || !input.trim()) throw new Error('Debes indicar una búsqueda de videos.');
   if (esEnlacePin(input)) throw new Error(ERROR_PIN_INDIVIDUAL);
-  return extraerVideos(await buscarPines(input, 50), limit);
+  try {
+    return extraerVideos(await buscarPines(input, 50, 'pins'), limit);
+  } catch (e) {
+    if (e.message !== 'Sin videos encontrados en Pinterest.') throw e;
+    return extraerVideos(await buscarPines(input, 50, 'videos'), limit);
+  }
 }
 
 export async function pinimg(input, limit = 20) {
