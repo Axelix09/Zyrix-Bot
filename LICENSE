@@ -1,21 +1,56 @@
-MIT License
+Zyrix Bot — Licencia Propietaria
+Copyright (c) 2026 Axelix09. Todos los derechos reservados.
 
-Copyright (c) 2026 Axelix09
+1. Definiciones
+   - "El Software": el código fuente, los archivos, la documentación y los
+     recursos del repositorio Zyrix Bot, en cualquier versión.
+   - "El Titular": Axelix09, único autor y dueño de todos los derechos sobre
+     el Software.
+   - "Usted": cualquier persona que obtenga una copia del Software.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+2. Concedido
+   El Titular le concede un derecho limitado, revocable, no exclusivo y sin
+   costo para:
+   a) ejecutar el Software sin modificar, en sus propios números de WhatsApp,
+      con fines personales o comunitarios no comerciales;
+   b) leer el código y sugerir mejoras mediante issues o pull requests al
+      repositorio oficial del Titular.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+3. Prohibido
+   Sin autorización previa, por escrito y explícita del Titular, queda
+   prohibido:
+   a) redistribuir, republicar, compartir o entregar copias del Software,
+     totales o parciales, a terceros;
+   b) vender, sublicenciar, alquilar u ofrecer el Software como servicio de
+     pago ("premium", hosting de bots, packs de instalación, etc.);
+   c) publicar versiones modificadas, derivadas o renombradas del Software,
+     en cualquier repositorio o plataforma;
+   d) eliminar, ocultar o alterar la marca de agua "// Zyrix Bot © Axelix09",
+     los créditos, este aviso de licencia o cualquier referencia al Titular;
+   e) usar el nombre "Zyrix", sus variantes o los recursos del proyecto para
+     promocionar productos de terceros.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+4. Propiedad
+   El Software es propiedad exclusiva del Titular. Esta licencia no
+   transfiere ningún derecho de propiedad intelectual. Todos los derechos no
+   concedidos expresamente aquí quedan reservados.
+
+5. Uso comercial y premium
+   El uso comercial, la redistribución con fines de lucro y las licencias
+   para terceros requieren un acuerdo escrito con el Titular. El Software es
+   un producto premium del Titular; no se ampara bajo ninguna licencia de
+   código abierto.
+
+6. Terminación
+   Esta licencia termina automáticamente si Usted incumple cualquiera de sus
+   cláusulas. En tal caso debe cesar todo uso y eliminar toda copia del
+   Software que posea.
+
+7. Sin garantía
+   EL SOFTWARE SE ENTREGA "TAL CUAL", SIN GARANTÍA DE NINGÚN TIPO. EL
+   TITULAR NO SERÁ RESPONSABLE POR DAÑOS, PÉRDIDAS DE DATOS, BANEOS DE
+   PLATAFORMA NI NINGÚN OTRO PERJUICIO DERIVADO DEL USO DEL SOFTWARE.
+
+8. Contacto
+   Para autorizaciones, licencias comerciales o consultas: Axelix09,
+   repositorio oficial https://github.com/Axelix09/Zyrix-Bot

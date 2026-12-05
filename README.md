@@ -115,7 +115,7 @@ La sesión de WhatsApp se guarda en `session/` y los datos modificables en `data
 
 ## Licencia
 
-Este proyecto se distribuye bajo la [licencia MIT](LICENSE).
+Zyrix Bot es un producto propietario de Axelix09, distribuido bajo [licencia restrictiva](LICENSE): se permite ejecutarlo sin modificar para uso personal o comunitario no comercial. Está prohibido redistribuirlo, venderlo, publicar versiones modificadas o quitar la marca de agua y los créditos. Para uso comercial o licencias de terceros se requiere autorización escrita del autor.
 
 ## Uso
 
