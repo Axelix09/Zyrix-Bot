@@ -46,9 +46,10 @@ export const enviarCategoria = (m, cat, p) => {
   return conRespaldo('la categoría', () => corto ? enviarInteractivo(m, {
     imagen: imagenCategoria(cat.clave),
     texto,
-    botones: botonesCategoria({ cat, p })
+    botones: botonesCategoria({ p })
   }) : enviarTexto(m, texto), () => enviarTexto(m, texto))
 }
+
 
 export const enviarLista = (m, cat, p) => {
   const texto = `${cat.emoji} ${cat.titulo}\n${chica('tocá un comando para ver cómo se usa.')}`

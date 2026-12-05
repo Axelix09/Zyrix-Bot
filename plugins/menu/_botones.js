@@ -40,11 +40,9 @@ export const seccionesComandos = (cat, items, p) =>
     }
   })
 
-export const botonesCategoria = ({ cat, p }) => {
-  const inicio = botonRespuesta(`🏠 ${fuenteTitulo('Inicio')}`, `${p}menu`)
-  if (cat.indice) return [inicio]
-  return [botonRespuesta(`📋 ${fuenteTitulo('Elegir comando')}`, `${p}menu ${cat.clave} lista`), inicio]
-}
+export const botonesCategoria = ({ p }) => [
+  botonRespuesta(`🏠 ${fuenteTitulo('Inicio')}`, `${p}menu`)
+]
 
 export const botonesDirectorio = ({ p, canal }) => [
   ...(canal ? [botonUrl(`📢 ${fuenteTitulo('Canal')}`, canal)] : []),
