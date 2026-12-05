@@ -40,14 +40,11 @@ export const enviarDirectorio = (m, categorias, p) =>
     botones: botonesDirectorio({ p, canal: urlCanal() })
   }), () => enviarTexto(m, directorio({ ...datos(m, categorias, p), categorias })))
 
-const LIMITE_CAPTION = 4000
+const LIMITE_INTERACTIVO = 1000
 
 export const enviarCategoria = (m, cat, p) => {
-  let texto = paginaCategoria({ cat, p })
-  for (const largo of [30, 16, 0]) {
-    if (texto.length <= LIMITE_CAPTION) break
-    texto = paginaCategoria({ cat, p, largo })
-  }
+  const texto = paginaCategoria({ cat, p })
+  if (texto.length > LIMITE_INTERACTIVO) return enviarTexto(m, texto)
   return conRespaldo('la categoría', () => enviarInteractivo(m, {
     imagen: imagenCategoria(cat.clave),
     texto,

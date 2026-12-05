@@ -102,12 +102,12 @@ export const audioOpus = async (buffer, { duracion = DURACION_MAXIMA } = {}) => 
     if (!(await tieneAudio(entrada))) throw new Error('la entrada no tiene pista de audio.')
     const origen = await duracionDeMedia(entrada)
     const limite = Math.max(0.5, Math.min(duracion, origen ?? duracion))
-    await ffmpeg(['-i', entrada, '-map', '0:a:0', '-vn', '-sn', '-dn', '-t', limite.toFixed(3), '-ac', '2', '-ar', '48000', '-c:a', 'libopus', '-b:a', '64k', '-f', 'ogg', intermedio])
+    await ffmpeg(['-i', entrada, '-map', '0:a:0', '-vn', '-sn', '-dn', '-t', limite.toFixed(3), '-ac', '2', '-ar', '48000', '-c:a', 'libopus', '-b:a', '64k', '-application', 'audio', '-f', 'ogg', intermedio])
     let audio = null
     let ultimoError = null
     for (const kbps of [32, 24, 16]) {
       try {
-        await ffmpeg(['-i', intermedio, '-map', '0:a:0', '-vn', '-ac', '1', '-ar', '48000', '-c:a', 'libopus', '-b:a', `${kbps}k`, '-map_metadata', '-1', '-f', 'ogg', salida])
+        await ffmpeg(['-i', intermedio, '-map', '0:a:0', '-vn', '-sn', '-dn', '-ac', '1', '-ar', '48000', '-c:a', 'libopus', '-b:a', `${kbps}k`, '-application', 'audio', '-map_metadata', '-1', '-f', 'ogg', salida])
         audio = await readFile(salida)
         if (!audio.length) throw new Error('el audio quedó vacío.')
         if (audio.length <= AUDIO_MAX_BYTES) break
@@ -180,7 +180,14 @@ export const enviarSonoro = async (chat, { sticker, audio, seconds, quoted }) =>
   }
   if (!esWebpAnimado(sticker)) throw new Error('WhatsApp solo reproduce el audio de un sticker animado.')
   const segundos = Math.min(Math.max(Math.round(seconds || DURACION_MAXIMA), 1), DURACION_MAXIMA)
-  const enviado = await sock.sendAudioSticker(chat, { sticker, audio, audioSeconds: segundos, quoted })
+  const enviado = await sock.sendAudioSticker(chat, {
+    sticker,
+    audio,
+    audioMimetype: 'audio/ogg; codecs=opus',
+    audioSeconds: segundos,
+    quoted,
+    waitAck: true
+  })
   if (enviado?.key?.id) recordarSonoro(enviado.key.id, { audioMessage: { seconds: segundos } }, audio)
   return enviado
 }
