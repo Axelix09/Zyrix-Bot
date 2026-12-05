@@ -87,6 +87,22 @@ const limpiarTemporizador = (entrada) => {
   entrada.temporizador = null
 }
 
+const acumular = (entrada) => {
+  const sesion = ajustes.sesiones?.[entrada.numero]
+  if (!sesion) return
+  if (entrada.inicio) {
+    sesion.msConectado = (sesion.msConectado || 0) + (Date.now() - entrada.inicio)
+    entrada.inicio = null
+  }
+  if (entrada.stats) {
+    sesion.mensajes = (sesion.mensajes || 0) + entrada.stats.mensajes
+    sesion.comandos = (sesion.comandos || 0) + entrada.stats.comandos
+    entrada.stats.mensajes = 0
+    entrada.stats.comandos = 0
+  }
+  marcar()
+}
+
 const expirar = async (entrada) => {
   if (entradas.get(entrada.numero) !== entrada || !entrada.fresco) return
   entradas.delete(entrada.numero)
@@ -94,13 +110,22 @@ const expirar = async (entrada) => {
   await entrada.launcher.stop().catch(() => {})
   borrarSesion(entrada.numero)
   aviso(`[subbots] +${entrada.numero} no se vinculó a tiempo; sesión descartada`)
+  acumular(entrada)
   notificar(entrada, 'alExpirar')
 }
 
 const abrirEntrada = (entrada) => {
   limpiarTemporizador(entrada)
   entrada.codigo = null
+  entrada.inicio = Date.now()
+  entrada.stats = { mensajes: 0, comandos: 0 }
   invalidarPolitica()
+  const sesion = ajustes.sesiones?.[entrada.numero]
+  if (sesion) {
+    sesion.ultimaConexion = Date.now()
+    sesion.vinculos = (sesion.vinculos || 0) + 1
+    marcar()
+  }
   if (entrada.fresco) {
     entrada.fresco = false
     ok(`[subbots] Vinculado +${entrada.numero} 🎉`)
@@ -116,6 +141,7 @@ const abrirEntrada = (entrada) => {
 
 const falloEntrada = (entrada, { reason } = {}) => {
   limpiarTemporizador(entrada)
+  acumular(entrada)
   if (entradas.get(entrada.numero) === entrada) entradas.delete(entrada.numero)
   desregistrar(entrada.numero)
   if (MOTIVOS_MUERTOS.has(reason) || !tieneSesion(entrada.numero)) {
@@ -128,7 +154,7 @@ const falloEntrada = (entrada, { reason } = {}) => {
   notificar(entrada, 'alCerrar', reason)
 }
 
-const crearBotSubbot = (sock, numero) => {
+const crearBotSubbot = (sock, numero, entrada) => {
   const botSub = createBot(sock, {
     vocabulario: vocabularioEs,
     prefijo: config.prefijos,
@@ -145,11 +171,15 @@ const crearBotSubbot = (sock, numero) => {
   const original = botSub.handler
   const envuelto = (m) => conContexto(botSub, sock, async () => {
     if (await debeIgnorar(sock, m.chat)) return
+    if (entrada.stats) entrada.stats.mensajes++
     await original(m)
   })
   sock.off('message', original)
   sock.on('message', envuelto)
   botSub.handler = envuelto
+  botSub.on('command', () => {
+    if (entrada.stats) entrada.stats.comandos++
+  })
   instalarInteractivo(botSub)
   instalarControl(botSub)
   conContexto(botSub, sock, () => botSub.loadPlugins('./plugins', { watch: false, recursive: true }))
@@ -169,9 +199,17 @@ export const iniciarSubBot = (numero, hooks = {}) => {
   }
   fs.mkdirSync(carpetaSesion(numero), { recursive: true })
   fs.rmSync(archivoPausa(numero), { force: true })
-  ajustes.sesiones[numero] ??= { dueno: hooks.dueno || numero, creado: Date.now() }
   if (hooks.dueno) ajustes.sesiones[numero].dueno = hooks.dueno
   marcar()
+
+  ajustes.sesiones[numero] ??= {
+    dueno: hooks.dueno || numero,
+    creado: Date.now(),
+    msConectado: 0,
+    mensajes: 0,
+    comandos: 0,
+    vinculos: 0
+  }
 
   const entrada = {
     numero,
@@ -180,6 +218,8 @@ export const iniciarSubBot = (numero, hooks = {}) => {
     sock: null,
     temporizador: null,
     codigo: null,
+    inicio: null,
+    stats: { mensajes: 0, comandos: 0 },
     fresco: !tieneSesion(numero),
     anunciado: false
   }
@@ -237,6 +277,7 @@ export const pausarSubBot = async (numero) => {
   marcar()
   if (!entrada) return
   limpiarTemporizador(entrada)
+  acumular(entrada)
   await entrada.launcher.stop().catch(() => {})
 }
 
@@ -263,6 +304,43 @@ export const borrarSubBot = async (numero) => {
     await entrada.launcher.logout().catch(() => {})
   }
   borrarSesion(numero)
+}
+
+export const statsSubBots = () => {
+  const ahora = Date.now()
+  const filas = []
+  const vistas = new Set()
+  for (const [numero, entrada] of entradas) {
+    const sesion = ajustes.sesiones?.[numero] || {}
+    filas.push({
+      numero,
+      estado: entrada.sock?.isOpen ? 'activo' : entrada.fresco ? 'vinculando' : 'conectando',
+      dueno: sesion.dueno || null,
+      creado: sesion.creado || null,
+      ultima: sesion.ultimaConexion || null,
+      msConectado: (sesion.msConectado || 0) + (entrada.inicio ? ahora - entrada.inicio : 0),
+      mensajes: (sesion.mensajes || 0) + (entrada.stats?.mensajes || 0),
+      comandos: (sesion.comandos || 0) + (entrada.stats?.comandos || 0),
+      activoAhora: entrada.inicio ? ahora - entrada.inicio : 0
+    })
+    vistas.add(numero)
+  }
+  for (const s of listarSesiones()) {
+    if (vistas.has(s.numero)) continue
+    const sesion = ajustes.sesiones?.[s.numero] || {}
+    filas.push({
+      numero: s.numero,
+      estado: s.pausado ? 'pausado' : s.conSesion ? 'guardado' : 'sinVincular',
+      dueno: sesion.dueno || null,
+      creado: sesion.creado || null,
+      ultima: sesion.ultimaConexion || null,
+      msConectado: sesion.msConectado || 0,
+      mensajes: sesion.mensajes || 0,
+      comandos: sesion.comandos || 0,
+      activoAhora: 0
+    })
+  }
+  return filas
 }
 
 export const arranqueAutomatico = async () => {
