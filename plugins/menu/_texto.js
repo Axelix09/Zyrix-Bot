@@ -92,7 +92,7 @@ export const resultadosBusqueda = ({ consulta, encontrados, p, maximo = 12 }) =>
     encontrados.length > maximo ? cursiva(chica(`…y ${encontrados.length - maximo} más. Probá con una palabra más específica.`)) : null
   ].filter(Boolean).join('\n\n')
 
-export const partir = (texto, limite = 3500) => {
+export const partir = (texto, limite = 60000) => {
   const partes = []
   let actual = ''
   const agregar = (bloque, separador) => {
