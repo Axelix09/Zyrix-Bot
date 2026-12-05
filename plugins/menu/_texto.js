@@ -31,7 +31,7 @@ export const cabeza = (cat) =>
     '┗━━━━━•❈•━━━━━┛'
   ].join('\n')
 
-export const pie = () => `┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈\n✦ ${negrita(fuenteTitulo(cfg?.nombre || 'Zyrix Bot'))} · ${chica('premium')}`
+export const pie = () => `┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈\n✦ ${negrita(fuenteTitulo(cfg?.nombre || 'Zyrix Bot'))}`
 
 export const principal = ({ usuario, nombre, comandos, prefijos, activo, dueno }) =>
   [
