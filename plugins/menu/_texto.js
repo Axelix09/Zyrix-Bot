@@ -24,35 +24,35 @@ export const porInicial = (comandos, p) => {
 
 export const cabeza = (cat) =>
   [
-    '┏━━━━━•❈•━━━━━┓',
+    '╭✧━━━━━━━━✧╮',
     `${cat.emoji} ${negrita(cat.titulo)}`,
     `${cursiva(cat.resumen)}`,
     `> 🎯 ${chica(plural(cat.comandos.length, 'comando'))}`,
-    '┗━━━━━•❈•━━━━━┛'
+    '╰✧━━━━━━━━✧╯'
   ].join('\n')
 
-export const pie = () => `┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈\n✦ ${negrita(fuenteTitulo(cfg?.nombre || 'Zyrix Bot'))}`
+export const pie = () => `⋆⋅☆⋅⋆\n✧ ${negrita(fuenteTitulo(cfg?.nombre || 'Zyrix Bot'))} ✧`
 
 export const principal = ({ usuario, nombre, comandos, prefijos, activo, dueno }) =>
   [
-    negrita(`┏━━•❈ 🤖 ${nombre} ❈•━━┓`),
+    '╭✧━━━━━━━━━━✧╮',
+    `｢ ❄ ${negrita(fuenteTitulo(nombre))} ❄ ｣`,
+    '╰✧━━━━━━━━━━✧╯',
     `> 👋 ${negrita(`Hola, ${usuario}`)}`,
     '',
-    `『 📊 ${fuenteTitulo('Estadísticas')} 』`,
-    ...(dueno ? [`▢ 👑 ${negrita(chica('creador'))}: ${dueno}`] : []),
-    `▢ ⚙️ ${negrita(chica('prefijo'))}: [ ${prefijos[0]} ]`,
-    `▢ ⏱️ ${negrita(chica('activo'))}: ${activo}`,
-    `▢ 📦 ${negrita(chica('comandos'))}: ${comandos}`,
+    `⋆｡ﾟ ── ${fuenteTitulo('Estadísticas')} ── ﾟ｡`,
+    ...(dueno ? [`» 👑 ${negrita(chica('creador'))}: ${dueno}`] : []),
+    `» ⚙️ ${negrita(chica('prefijo'))}: [ ${prefijos[0]} ]`,
+    `» ⏱️ ${negrita(chica('activo'))}: ${activo}`,
+    `» 📦 ${negrita(chica('comandos'))}: ${comandos}`,
     '',
-    cursiva('elegí una categoría tocando el botón 👇'),
-    negrita('┗━━━━•❅•°•❈•°•❅•━━━━┛')
+    `✧ ${cursiva('elegí una categoría tocando el botón 👇')} ✧`
   ].join('\n')
-
 export const directorio = ({ comandos, categorias, p }) =>
   [
-    `📚 ${negrita(chica('directorio'))}  ·  ${chica(plural(comandos, 'comando'))}`,
+    `｢ 📚 ${negrita(chica('directorio'))} ｣  ·  ${chica(plural(comandos, 'comando'))}`,
     categorias.map((c) => `${c.emoji} ${negrita(c.titulo)} · ${c.comandos.length}\n${cursiva(c.resumen)}  ›  ${p}menu ${c.clave}`).join('\n'),
-    cursiva(`${chica('buscá con')} ${p}buscar <palabra>  ·  ${chica('detalle:')} ${p}menu <comando>`)
+    `─ ✧ ─\n${cursiva(`${chica('buscá con')} ${p}buscar <palabra>  ·  ${chica('detalle:')} ${p}menu <comando>`)}`
   ].join('\n\n')
 
 export const listaCategoria = ({ cat, p, largo = 52 }) => {
@@ -75,6 +75,7 @@ export const detalle = ({ entrada, p, espera }) => {
     entrada.owner && 'solo dueño'
   ].filter(Boolean)
   return [
+    '┈┈┈ ✦ ┈┈┈',
     `${negrita(`${p}${entrada.names[0]}`)}  ·  ${categoria.emoji} ${categoria.titulo}`,
     cursiva(chica(entrada.description || 'sin descripción')),
     [
@@ -82,22 +83,24 @@ export const detalle = ({ entrada, p, espera }) => {
       entrada.names.length > 1 ? `${negrita(chica('alias'))}  ${entrada.names.slice(1).map((a) => p + a).join('  ')}` : null,
       reglas.length ? `${negrita(chica('requiere'))}  ${chica(reglas.join(' · '))}` : null,
       espera > 0 ? `${negrita(chica('espera'))}  ${espera} s` : null
-    ].filter(Boolean).join('\n')
+    ].filter(Boolean).join('\n'),
+    '┈┈┈ ✦ ┈┈┈'
   ].filter(Boolean).join('\n\n')
 }
 
 export const todoEnTexto = ({ comandos, categorias, p }) =>
   [
-    `📜 ${negrita(chica('todos los comandos'))}  ·  ${comandos}`,
+    `｢ 📜 ${negrita(chica('todos los comandos'))} ｣  ·  ${comandos}`,
     ...categorias.map((c) => `${c.emoji} ${negrita(c.titulo)} (${c.comandos.length})\n${c.comandos.map((x) => codigo(`${p}${x.names[0]}`)).join('  ')}`),
-    cursiva(`${chica('detalle de uno:')} ${p}menu <comando>  ·  ${chica('búsqueda:')} ${p}buscar <palabra>`)
+    `─ ✧ ─\n${cursiva(`${chica('detalle de uno:')} ${p}menu <comando>  ·  ${chica('búsqueda:')} ${p}buscar <palabra>`)}`
   ].join('\n\n')
 
 export const resultadosBusqueda = ({ consulta, encontrados, p, maximo = 12 }) =>
   [
-    `🔎 ${negrita(corto(consulta, 24))}  ·  ${chica(plural(encontrados.length, 'resultado'))}`,
+    `｢ 🔎 ${negrita(corto(consulta, 24))} ｣  ·  ${chica(plural(encontrados.length, 'resultado'))}`,
     encontrados.slice(0, maximo).map((c) => lineaComando(c, p)).join('\n'),
-    encontrados.length > maximo ? cursiva(chica(`…y ${encontrados.length - maximo} más. Probá con una palabra más específica.`)) : null
+    encontrados.length > maximo ? cursiva(chica(`…y ${encontrados.length - maximo} más. Probá con una palabra más específica.`)) : null,
+    '─ ✧ ─'
   ].filter(Boolean).join('\n\n')
 
 export const partir = (texto, limite = 60000) => {
