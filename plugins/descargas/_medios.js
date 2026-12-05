@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { Readable, Transform } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import { sock, cfg } from '../../src/contexto.js'
+import { ffmpeg } from '../multimedia/_multimedia.js'
 
 const MB = 1024 * 1024
 
@@ -153,16 +154,29 @@ const mimetypeDeAudio = (datos) => {
 
 export const enviarAudio = async (m, url, opciones = {}) => {
   const archivo = await descargarTmp(url, { ext: extensionDe(url, opciones.fileName, 'mp3') })
+  const convertida = join(CARPETA, `${randomUUID()}.mp3`)
   try {
     const datos = await readFile(archivo)
-    const mimetype = mimetypeDeAudio(datos) || opciones.mimetype || 'audio/mpeg'
+    const original = mimetypeDeAudio(datos) || opciones.mimetype || 'audio/mpeg'
+    let ruta = archivo
+    let mimetype = original
+    if (original !== 'audio/mpeg') {
+      try {
+        await ffmpeg(['-i', archivo, '-vn', '-ac', '2', '-ar', '44100', '-c:a', 'libmp3lame', '-b:a', '128k', convertida])
+        ruta = convertida
+        mimetype = 'audio/mpeg'
+      } catch (error) {
+        if (original.startsWith('audio/webm')) throw new Error('El audio llegó en un formato que WhatsApp no reproduce y no pude convertirlo.')
+      }
+    }
     try {
-      return await sock.sendAudio(m.chat, { path: archivo }, { quoted: m.event, ...opciones, mimetype })
+      return await sock.sendAudio(m.chat, { path: ruta }, { quoted: m.event, ...opciones, mimetype })
     } catch {
-      return await sock.sendAudio(m.chat, datos, { quoted: m.event, ...opciones, mimetype })
+      const finales = await readFile(ruta)
+      return await sock.sendAudio(m.chat, finales, { quoted: m.event, ...opciones, mimetype })
     }
   } finally {
-    await borrar(archivo)
+    await borrar(archivo, convertida)
   }
 }
 
