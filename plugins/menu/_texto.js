@@ -10,7 +10,7 @@ export const corto = (texto, largo) => {
   return `${texto.slice(0, corte > largo * 0.6 ? corte : largo - 1).replace(/[\s.,;:(]+$/, '')}…`
 }
 
-export const lineaComando = (c, p, largo = 52) => `▸ ${negrita(`${p}${c.names[0]}`)}${c.description ? ` — ${chica(corto(c.description, largo))}` : ''}`
+export const lineaComando = (c, p, largo = 52) => `▸ ${negrita(`${p}${c.names[0]}`)}${c.description && largo > 0 ? ` — ${chica(corto(c.description, largo))}` : ''}`
 
 export const porInicial = (comandos, p) => {
   const grupos = new Map()
@@ -45,14 +45,11 @@ export const directorio = ({ comandos, categorias, p }) =>
     cursiva(`${chica('buscá con')} ${p}buscar <palabra>  ·  ${chica('detalle:')} ${p}menu <comando>`)
   ].join('\n\n')
 
-export const resumenCategoria = ({ cat, p }) =>
-  [cabeza(cat), cursiva(`${chica('tocá')} 📋 ${chica('comandos')} ${chica('para ver los')} ${cat.comandos.length}.  ·  ${chica('detalle de uno:')} ${p}menu <comando>`)].join('\n\n')
-
-export const paginaCategoria = ({ cat, p }) => {
+export const paginaCategoria = ({ cat, p, largo = 52 }) => {
   if (cat.indice) {
     return [cabeza(cat), porInicial(cat.comandos, p), cursiva(cat.ayuda ? cat.ayuda(p) : `${chica('detalle de uno:')} ${p}menu <comando>`)].join('\n\n')
   }
-  const lista = cat.comandos.map((c) => lineaComando(c, p)).join('\n')
+  const lista = cat.comandos.map((c) => lineaComando(c, p, largo)).join('\n')
   return [
     cabeza(cat),
     lista,
