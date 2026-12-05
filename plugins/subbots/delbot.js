@@ -1,6 +1,7 @@
 // Zyrix Bot © Axelix09
 import { borrarSubBot, estaActivo, listarSesiones } from '../../src/subbots.js'
 import { digitos } from '../../src/subbot-registry.js'
+import { bot } from '../../src/contexto.js'
 import { SUB, esDueno, numeroPedido } from './_control.js'
 
 export default {
@@ -14,6 +15,9 @@ export default {
     if (m.sock.isSubBot && !numero) numero = m.sock.subbotNumero
     if (!/^\d{8,15}$/.test(numero)) {
       return m.reply('❓ *FALTA EL NÚMERO*\n\n> Usá: %delbot <numero>\n> Si lo mandás desde tu sub-bot, sin número borra tu propia sesión.')
+    }
+    if (m.sock.isSubBot && numero !== m.sock.subbotNumero && !bot.isOwner(m)) {
+      return m.reply('🚧 *NO CORRESPONDE*\n\n> Desde un sub-bot solo podés borrar tu propia sesión.\n> Las demás las gestiona el dueño del bot principal.')
     }
     const sesion = listarSesiones().find((s) => s.numero === numero)
     if (!sesion && !estaActivo(numero)) return m.reply(`ℹ️ No encuentro ninguna sesión del sub-bot +${numero}.`)

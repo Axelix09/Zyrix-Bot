@@ -46,7 +46,10 @@ export const debeIgnorar = async (sock, chat) => {
   const respaldo = enGrupo[0] || null
   const principalOnline = Boolean(principal) && principalConectado()
 
-  if (primario && (primario !== principal || principalOnline)) return actual !== primario
+  if (primario) {
+    const primarioActivo = primario === principal ? principalOnline : numerosActivos().includes(primario)
+    if (primarioActivo) return actual !== primario
+  }
   if (!sock.zyrixPrincipal) {
     if (principalOnline && estado.numeros.has(principal)) return true
     return respaldo ? actual !== respaldo : false

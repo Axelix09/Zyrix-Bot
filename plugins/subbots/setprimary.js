@@ -1,7 +1,7 @@
 // Zyrix Bot © Axelix09
 import { ajustes, marcar } from '../../src/subbot-datos.js'
 import { invalidarPolitica } from '../../src/subbot-policy.js'
-import { digitos } from '../../src/subbot-registry.js'
+import { numeroPrincipal, numerosActivos, digitos } from '../../src/subbot-registry.js'
 import { SUB } from './_control.js'
 
 export default {
@@ -29,10 +29,20 @@ export default {
       return m.reply('❓ *FALTA EL NÚMERO*\n\n> Usá: %setprimary <numero del bot>\n> O %setprimary ninguno para volver al modo automático.')
     }
 
+    const principal = numeroPrincipal()
+    const activos = [...new Set([...numerosActivos(), principal].filter(Boolean))]
+    if (!activos.includes(numero)) {
+      const lista = activos.map((n) => `> · wa.me/${n}${n === principal ? ' (principal)' : ' (sub-bot)'}`).join('\n') || '> (no hay bots conectados)'
+      return m.reply(`🚫 *ESE BOT NO ESTÁ*\n\n> +${numero} no es un bot de este servidor o no está conectado.\n\n${lista}`)
+    }
+    if (activos.length < 2) {
+      return m.reply('ℹ️ *SOLO HAY UN BOT*\n\n> Con un solo bot conectado no hace falta fijar primario: responde el de siempre.')
+    }
+
     ajustes.primarios ??= {}
     ajustes.primarios[m.chat] = numero
     marcar()
     invalidarPolitica()
-    return m.reply(`📌 *BOT PRINCIPAL DEL GRUPO*\n\n> Desde ahora responde *wa.me/${numero}*.\n> Con *%setprimary ninguno* volvés al modo automático.`)
+    return m.reply(`📌 *BOT PRINCIPAL DEL GRUPO*\n\n> Desde ahora responde *wa.me/${numero}* SOLO en este grupo.\n> En el resto de los chats cada bot sigue funcionando normal.\n> Con *%setprimary ninguno* volvés al modo automático.`)
   }
 }
