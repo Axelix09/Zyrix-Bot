@@ -4,3 +4,4 @@ database/*.corrupto-*
 data/*.migrado
 session/
 node_modules/
+session-subbots/

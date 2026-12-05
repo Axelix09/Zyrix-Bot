@@ -7,7 +7,10 @@ import { instalar as instalarInteractivo } from './src/interactivo.js'
 import { guardarTodo } from './src/store.js'
 import { mongoActivo, mongoCerrar } from './src/mongo.js'
 import { instalar as instalarControl } from './src/control.js'
-import { enlazar } from './src/contexto.js'
+import { enlazar, conContexto } from './src/contexto.js'
+import { debeIgnorar } from './src/subbot-policy.js'
+import { definirSocketPrincipal } from './src/subbot-registry.js'
+import { arranqueAutomatico } from './src/subbots.js'
 
 process.on('unhandledRejection', (e) => error(e?.message || String(e)))
 process.on('uncaughtException', (e) => error(e?.message || String(e)))
@@ -54,6 +57,16 @@ await start({
       return next()
     })
     enlazar(bot)
+    definirSocketPrincipal(sock)
+
+    const originalHandler = bot.handler
+    const handlerConContexto = (m) => conContexto(bot, sock, async () => {
+      if (await debeIgnorar(sock, m.chat)) return
+      await originalHandler(m)
+    })
+    sock.off('message', originalHandler)
+    sock.on('message', handlerConContexto)
+    bot.handler = handlerConContexto
 
     instalarInteractivo(bot)
     instalarControl(bot)
@@ -115,6 +128,7 @@ await start({
         mongo: mongoActivo()
       })
       ok('Conectado a WhatsApp')
+      arranqueAutomatico().catch((e) => error(`[subbots] arranque automático falló: ${e?.message || e}`))
     },
     status: ({ state, reason, name, restart }) => {
       if (state !== 'reconnecting') return
