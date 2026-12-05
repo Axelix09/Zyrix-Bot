@@ -1,3 +1,4 @@
+// Zyrix Bot © Axelix09
 import { cfg } from '../../src/contexto.js'
 import { normalizar } from '../../src/util.js'
 import { categorias, buscarComando } from './_catalogo.js'

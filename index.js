@@ -1,3 +1,4 @@
+// Zyrix Bot © Axelix09
 import { start, promptPhone } from '@axel-dev09/zyrix'
 import { createBot, vocabularioEs } from '@axel-dev09/zyrix/kit'
 import config from './src/config.js'

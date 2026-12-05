@@ -1,3 +1,4 @@
+// Zyrix Bot © Axelix09
 const duenos = []
 
 const numero = ''

@@ -1,3 +1,4 @@
+// Zyrix Bot © Axelix09
 import { createWriteStream } from 'node:fs'
 import { mkdir, readdir, readFile, rm, stat } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'

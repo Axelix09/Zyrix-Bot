@@ -1,3 +1,4 @@
+// Zyrix Bot © Axelix09
 import { bot, cfg } from '../../src/contexto.js'
 import { normalizar } from '../../src/util.js'
 import { chica, fuenteTitulo } from '../../src/ui.js'

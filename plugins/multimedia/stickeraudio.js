@@ -1,3 +1,4 @@
+// Zyrix Bot © Axelix09
 import path from 'node:path'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'

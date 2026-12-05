@@ -1,3 +1,4 @@
+// Zyrix Bot © Axelix09
 import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { sock, cfg } from '../../src/contexto.js'
