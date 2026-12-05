@@ -17,6 +17,12 @@ export const imagenCategoria = (clave) => (/^[a-z0-9_-]+$/.test(clave || '') ? r
 
 const memoria = new Map()
 
+export const enviarImagenConTexto = async (m, imagen, texto) => {
+  const foto = await cargarImagen(imagen)
+  if (!foto) return enviarTexto(m, texto)
+  return sock.sendImage(m.chat, foto, { caption: texto, quoted: citar(m) })
+}
+
 export const enviarConPreview = async (m, imagen, texto, { titulo = '', cuerpo = '', url = cfg.canal } = {}) => {
   const foto = await cargarImagen(imagen)
   if (!foto) return enviarTexto(m, texto)
