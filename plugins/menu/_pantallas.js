@@ -4,7 +4,7 @@ import { duracion, chica } from '../../src/ui.js'
 import { totalComandos, buscarComando } from './_catalogo.js'
 import { principal, directorio, paginaCategoria, cabeza, detalle, todoEnTexto } from './_texto.js'
 import { botonLista, seccionesCategorias, seccionesComandos, botonesCategoria, botonesDirectorio } from './_botones.js'
-import { IMAGENES, imagenCategoria, enviarTexto, enviarInteractivo, conRespaldo } from './_envio.js'
+import { IMAGENES, imagenCategoria, enviarTexto, enviarInteractivo, enviarImagenConTexto, conRespaldo } from './_envio.js'
 
 const urlCanal = () => {
   try {
@@ -40,12 +40,10 @@ export const enviarDirectorio = (m, categorias, p) =>
     botones: botonesDirectorio({ p, canal: urlCanal() })
   }), () => enviarTexto(m, directorio({ ...datos(m, categorias, p), categorias })))
 
-export const enviarCategoria = (m, cat, p) =>
-  conRespaldo('la categoría', () => enviarInteractivo(m, {
-    imagen: imagenCategoria(cat.clave),
-    texto: cabeza(cat),
-    botones: [botonLista(`📋 ${chica('comandos')}`, seccionesComandos(cat, cat.comandos, p)), ...botonesCategoria({ p })]
-  }), () => enviarTexto(m, paginaCategoria({ cat, p })))
+export const enviarCategoria = (m, cat, p) => {
+  const texto = paginaCategoria({ cat, p })
+  return conRespaldo('la categoría', () => enviarImagenConTexto(m, imagenCategoria(cat.clave), texto), () => enviarTexto(m, texto))
+}
 
 
 export const enviarLista = (m, cat, p) => {

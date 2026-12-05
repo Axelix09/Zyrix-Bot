@@ -17,6 +17,12 @@ export const imagenCategoria = (clave) => (/^[a-z0-9_-]+$/.test(clave || '') ? r
 
 const memoria = new Map()
 
+export const enviarImagenConTexto = async (m, imagen, texto) => {
+  const foto = await cargarImagen(imagen)
+  if (!foto) return enviarTexto(m, texto)
+  return sock.sendImage(m.chat, foto, { caption: texto, quoted: citar(m) })
+}
+
 const cargarImagen = async (archivo) => {
   if (!archivo || !existsSync(archivo)) return undefined
   if (!memoria.has(archivo)) memoria.set(archivo, await readFile(archivo))
