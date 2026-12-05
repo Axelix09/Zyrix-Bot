@@ -36,6 +36,7 @@ export const invalidarPolitica = () => { version++ }
 
 export const debeIgnorar = async (sock, chat) => {
   if (!chat?.endsWith('@g.us')) return false
+  if (!sock.zyrixPrincipal && ajustes.excluidos?.[digitos(sock.subbotNumero)]?.includes(chat)) return true
   if (!numerosActivos().length && !Object.keys(ajustes.primarios || {}).length) return false
   const estado = await estadoDe(sock, chat)
   const principal = numeroPrincipal()

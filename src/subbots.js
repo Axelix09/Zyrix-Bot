@@ -254,6 +254,7 @@ export const borrarSubBot = async (numero) => {
   for (const [chat, primario] of Object.entries(ajustes.primarios || {})) {
     if (digitos(primario) === numero) delete ajustes.primarios[chat]
   }
+  delete ajustes.excluidos?.[numero]
   delete ajustes.sesiones[numero]
   marcar()
   invalidarPolitica()
