@@ -199,9 +199,6 @@ export const iniciarSubBot = (numero, hooks = {}) => {
   }
   fs.mkdirSync(carpetaSesion(numero), { recursive: true })
   fs.rmSync(archivoPausa(numero), { force: true })
-  if (hooks.dueno) ajustes.sesiones[numero].dueno = hooks.dueno
-  marcar()
-
   ajustes.sesiones[numero] ??= {
     dueno: hooks.dueno || numero,
     creado: Date.now(),
@@ -210,6 +207,8 @@ export const iniciarSubBot = (numero, hooks = {}) => {
     comandos: 0,
     vinculos: 0
   }
+  if (hooks.dueno) ajustes.sesiones[numero].dueno = hooks.dueno
+  marcar()
 
   const entrada = {
     numero,

@@ -24,14 +24,12 @@ export const porInicial = (comandos, p) => {
 
 export const cabeza = (cat) =>
   [
-    '╭✧━━━━━━━━✧╮',
-    `${cat.emoji} ${negrita(cat.titulo)}`,
-    `${cursiva(cat.resumen)}`,
-    `> 🎯 ${chica(plural(cat.comandos.length, 'comando'))}`,
-    '╰✧━━━━━━━━✧╯'
+    `『 ${cat.emoji} ${negrita(cat.titulo)} 』`,
+    `${cursiva(cat.resumen)}  ·  ${chica(plural(cat.comandos.length, 'comando'))}`,
+    '─ ✧ ──── ✧ ──'
   ].join('\n')
 
-export const pie = () => `⋆⋅☆⋅⋆\n✧ ${negrita(fuenteTitulo(cfg?.nombre || 'Zyrix Bot'))} ✧`
+export const pie = () => `❄ ─── ${negrita(fuenteTitulo(cfg?.nombre || 'Zyrix Bot'))} ─── ❄`
 
 export const principal = ({ usuario, nombre, comandos, prefijos, activo, dueno }) =>
   [

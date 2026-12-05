@@ -20,6 +20,8 @@ const SEGUNDOS = 120
 
 const LETRAS = 'abcdefghijklmnñopqrstuvwxyz'
 
+const limpiar = (t) => [...new Set(normalizar(t).replace(/[^a-zñ ]+/g, ' ').split(/\s+/).filter((p) => p.length >= 4))]
+
 const elegibles = () => {
   const porCategoria = new Map()
   for (const p of PALABRAS) {
@@ -93,30 +95,32 @@ export default {
       const restantes = new Set(puestas)
       const encontradas = new Map()
 
-      await m.say(`${cabecera('🍜', 'Sopa de letras', `${puestas.length} palabras`, categoria, `⏱ ${Math.round(SEGUNDOS / 60)} min`)}\n${dibujar(grilla)}\n${chica('Escribí las palabras que encuentres. Cada palabra suma para el primero que la diga.')}`)
+      await m.say(`${cabecera('🍜', 'Sopa de letras', `${puestas.length} palabras`, categoria, `⏱ ${Math.round(SEGUNDOS / 60)} min`)}\n${dibujar(grilla)}\n${chica(`Las ${puestas.length} palabras están escondidas en horizontal, vertical y diagonal. Escribí las que encuentres: podés mandar varias en un mismo mensaje y cada una suma. 💰 +${PREMIO} por palabra.`)}`)
 
       const inicio = Date.now()
       while (restantes.size && Date.now() < inicio + SEGUNDOS * 1000) {
         const r = await sock.waitForMessage((x) => {
           if (x.chat !== m.chat || x.fromMe || !x.text || bot.parse(x.text)) return false
-          const t = normalizar(x.text).replace(/[^a-zñ ]+/g, '').trim()
-          return t.length >= 4 && restantes.has(t)
+          return limpiar(x.text).some((p) => restantes.has(p))
         }, Math.max(inicio + SEGUNDOS * 1000 - Date.now(), 50))
         if (!r) break
 
-        const t = normalizar(r.text).replace(/[^a-zñ ]+/g, '').trim()
-        restantes.delete(t)
         const id = identidad(sock, r.sender)
         const fila = encontradas.get(id) || { jid: r.sender, id, palabras: [] }
-        fila.palabras.push(t)
         encontradas.set(id, fila)
-        const res = premiar(m.chat, id, 'sopa', PREMIO)
-        await sock.sendText(m.chat, [
-          `✅ ${arroba(r.sender)} ${chica('encontró')} ${negrita(t.toUpperCase())}  ${chica(`(${puestas.length - restantes.size}/${puestas.length})`)}`,
-          `> ${chica('Premio')} ▸ ▲ ${dinero(res.pagado)}`,
-          notaTope(res, 'Sopa de letras')
-        ].filter(Boolean).join('\n'), { mentions: [r.sender] })
-        await anunciarCierre(m.chat, res)
+        for (const t of limpiar(r.text)) {
+          if (!restantes.has(t)) continue
+          restantes.delete(t)
+          fila.palabras.push(t)
+          const res = premiar(m.chat, id, 'sopa', PREMIO)
+          await sock.sendText(m.chat, [
+            `✅ ${arroba(r.sender)} ${chica('encontró')} ${negrita(t.toUpperCase())}  ${chica(`(${puestas.length - restantes.size}/${puestas.length})`)}`,
+            `> ${chica('Premio')} ▸ ▲ ${dinero(res.pagado)}`,
+            notaTope(res, 'Sopa de letras')
+          ].filter(Boolean).join('\n'), { mentions: [r.sender] })
+          await anunciarCierre(m.chat, res)
+          if (!restantes.size) break
+        }
       }
 
       if (restantes.size) {
