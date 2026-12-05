@@ -1,10 +1,10 @@
 // Zyrix Bot © Axelix09
 import { bot, cfg } from '../../src/contexto.js'
 import { duracion, chica } from '../../src/ui.js'
-import { totalComandos, buscarComando } from './_catalogo.js'
+import { totalComandos, buscarComando, plural } from './_catalogo.js'
 import { principal, directorio, paginaCategoria, detalle, todoEnTexto } from './_texto.js'
 import { botonLista, seccionesCategorias, seccionesComandos, botonesCategoria, botonesDirectorio } from './_botones.js'
-import { IMAGENES, imagenCategoria, enviarTexto, enviarInteractivo, enviarImagenConTexto, conRespaldo } from './_envio.js'
+import { IMAGENES, imagenCategoria, enviarTexto, enviarInteractivo, enviarConPreview, conRespaldo } from './_envio.js'
 
 const urlCanal = () => {
   try {
@@ -42,7 +42,10 @@ export const enviarDirectorio = (m, categorias, p) =>
 
 export const enviarCategoria = (m, cat, p) => {
   const texto = paginaCategoria({ cat, p })
-  return conRespaldo('la categoría', () => enviarImagenConTexto(m, imagenCategoria(cat.clave), texto), () => enviarTexto(m, texto))
+  return conRespaldo('la categoría', () => enviarConPreview(m, imagenCategoria(cat.clave), texto, {
+    titulo: cat.titulo,
+    cuerpo: `${cat.resumen} · ${plural(cat.comandos.length, 'comando')}`
+  }), () => enviarTexto(m, texto))
 }
 
 
