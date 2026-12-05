@@ -63,16 +63,6 @@ export const enviarInteractivo = async (m, { imagen, texto, botones }) => {
   return sock.sendInteractive(m.chat, opciones)
 }
 
-export const enviarFotoYTexto = async (m, imagen, caption, texto) => {
-  const foto = await cargarImagen(imagen)
-  if (foto) {
-    try {
-      await sock.sendImage(m.chat, foto, { caption, quoted: citar(m) })
-    } catch {}
-  }
-  return sock.sendText(m.chat, texto, { quoted: citar(m) })
-}
-
 export const conRespaldo = async (etiqueta, intento, respaldo) => {
   try {
     return await intento()

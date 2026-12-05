@@ -2,9 +2,9 @@
 import { bot, cfg } from '../../src/contexto.js'
 import { duracion, chica } from '../../src/ui.js'
 import { totalComandos, buscarComando } from './_catalogo.js'
-import { principal, directorio, paginaCategoria, listaCategoria, cabeza, detalle, todoEnTexto } from './_texto.js'
+import { principal, directorio, paginaCategoria, cabeza, detalle, todoEnTexto } from './_texto.js'
 import { botonLista, seccionesCategorias, seccionesComandos, botonesCategoria, botonesDirectorio } from './_botones.js'
-import { IMAGENES, imagenCategoria, enviarTexto, enviarInteractivo, enviarFotoYTexto, conRespaldo } from './_envio.js'
+import { IMAGENES, imagenCategoria, enviarTexto, enviarInteractivo, conRespaldo } from './_envio.js'
 
 const urlCanal = () => {
   try {
@@ -40,19 +40,12 @@ export const enviarDirectorio = (m, categorias, p) =>
     botones: botonesDirectorio({ p, canal: urlCanal() })
   }), () => enviarTexto(m, directorio({ ...datos(m, categorias, p), categorias })))
 
-const LIMITE_INTERACTIVO = 1000
-
-export const enviarCategoria = (m, cat, p) => {
-  const texto = paginaCategoria({ cat, p })
-  if (texto.length > LIMITE_INTERACTIVO) {
-    return conRespaldo('la categoría', () => enviarFotoYTexto(m, imagenCategoria(cat.clave), cabeza(cat), listaCategoria({ cat, p })), () => enviarTexto(m, texto))
-  }
-  return conRespaldo('la categoría', () => enviarInteractivo(m, {
+export const enviarCategoria = (m, cat, p) =>
+  conRespaldo('la categoría', () => enviarInteractivo(m, {
     imagen: imagenCategoria(cat.clave),
-    texto,
+    texto: cabeza(cat),
     botones: [botonLista(`📋 ${chica('comandos')}`, seccionesComandos(cat, cat.comandos, p)), ...botonesCategoria({ p })]
-  }), () => enviarTexto(m, texto))
-}
+  }), () => enviarTexto(m, paginaCategoria({ cat, p })))
 
 
 export const enviarLista = (m, cat, p) => {
