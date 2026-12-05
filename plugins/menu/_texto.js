@@ -1,4 +1,5 @@
 // Zyrix Bot © Axelix09
+import { cfg } from '../../src/contexto.js'
 import { negrita, cursiva, chica, fuenteTitulo } from '../../src/ui.js'
 import { plural, infoCat } from './_catalogo.js'
 
@@ -21,7 +22,16 @@ export const porInicial = (comandos, p) => {
   return [...grupos].map(([letra, nombres]) => `${negrita(letra)}  ${nombres.join('  ·  ')}`).join('\n')
 }
 
-export const cabeza = (cat) => `${cat.emoji} ${negrita(cat.titulo)}\n${cursiva(cat.resumen)}  ·  ${chica(plural(cat.comandos.length, 'comando'))}`
+export const cabeza = (cat) =>
+  [
+    '┏━━━━━•❈•━━━━━┓',
+    `${cat.emoji} ${negrita(cat.titulo)}`,
+    `${cursiva(cat.resumen)}`,
+    `> 🎯 ${chica(plural(cat.comandos.length, 'comando'))}`,
+    '┗━━━━━•❈•━━━━━┛'
+  ].join('\n')
+
+export const pie = () => `┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈\n✦ ${negrita(fuenteTitulo(cfg?.nombre || 'Zyrix Bot'))} · ${chica('premium')}`
 
 export const principal = ({ usuario, nombre, comandos, prefijos, activo, dueno }) =>
   [
@@ -53,7 +63,7 @@ export const listaCategoria = ({ cat, p, largo = 52 }) => {
 }
 
 export const paginaCategoria = ({ cat, p, largo = 52 }) =>
-  [cabeza(cat), listaCategoria({ cat, p, largo })].join('\n\n')
+  [cabeza(cat), listaCategoria({ cat, p, largo }), pie()].join('\n\n')
 
 export const detalle = ({ entrada, p, espera }) => {
   const categoria = infoCat(entrada.category || 'otros')
