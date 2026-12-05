@@ -1,3 +1,4 @@
+// Zyrix Bot © Axelix09
 import { tarjeta, duracion } from '../../src/ui.js'
 import { cfg } from '../../src/contexto.js'
 import { OWNER } from './_sistema.js'

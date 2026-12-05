@@ -1,3 +1,4 @@
+// Zyrix Bot © Axelix09
 import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'

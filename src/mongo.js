@@ -1,3 +1,4 @@
+// Zyrix Bot © Axelix09
 import { MongoClient } from 'mongodb'
 
 const uri = (process.env.MONGODB_URI || process.env.ZYRIX_MONGODB_URI || '').trim()

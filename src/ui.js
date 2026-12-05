@@ -1,3 +1,4 @@
+// Zyrix Bot © Axelix09
 const MAYUSCULAS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 const MINUSCULAS = 'abcdefghijklmnopqrstuvwxyz'
 const desdeRango = (base) => Object.fromEntries([

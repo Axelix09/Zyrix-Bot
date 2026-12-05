@@ -1,3 +1,4 @@
+// Zyrix Bot © Axelix09
 import { negrita, cursiva, chica, fuenteTitulo } from '../../src/ui.js'
 import { corto } from '../menu/_texto.js'
 

@@ -1,3 +1,4 @@
+// Zyrix Bot © Axelix09
 import { bot, cfg } from '../../src/contexto.js'
 import { duracion, chica } from '../../src/ui.js'
 import { totalComandos, buscarComando, paginar } from './_catalogo.js'

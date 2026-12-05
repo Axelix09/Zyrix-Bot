@@ -1,3 +1,4 @@
+// Zyrix Bot © Axelix09
 import { recortar, chica, fuenteTitulo } from '../../src/ui.js'
 import { plural } from './_catalogo.js'
 

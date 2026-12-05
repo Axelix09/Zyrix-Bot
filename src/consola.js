@@ -1,3 +1,4 @@
+// Zyrix Bot © Axelix09
 import fs from 'node:fs'
 
 const ARTE = [

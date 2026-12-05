@@ -1,3 +1,4 @@
+// Zyrix Bot © Axelix09
 import { cfg, sock } from '../../src/contexto.js'
 import { saldo, cobrar, dinero } from '../../src/economia.js'
 import { identidad } from '../../src/util.js'
