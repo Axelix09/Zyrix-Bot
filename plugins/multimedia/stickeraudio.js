@@ -1,45 +1,120 @@
 // Zyrix Bot © Axelix09
 import path from 'node:path'
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { sock } from '../../src/contexto.js'
-import { ffmpeg, esAudio, mimetype, EXTENSION, MAX_ENTRADA, MAX_SALIDA } from './_multimedia.js'
+import { ffmpeg, mimetype, EXTENSION, MAX_ENTRADA, esVideo, esImagen, esAudio } from './_multimedia.js'
+import {
+  DURACION_MAXIMA, duracionDeMedia, duracionDeWebp, esWebp, esWebpAnimado,
+  audioOpus, stickerAnimado, enviarSonoro, ponerExifWebp
+} from './_sonoro.js'
 
 const esSticker = (ctx) => ctx?.media?.type === 'sticker' || mimetype(ctx) === 'image/webp'
+
+const tipoDe = (ctx) => {
+  if (!ctx?.media) return null
+  if (esSticker(ctx)) return 'sticker'
+  if (esVideo(ctx)) return 'video'
+  if (esImagen(ctx)) return 'imagen'
+  if (esAudio(ctx)) return 'audio'
+  return null
+}
 
 const bajar = async (ctx) => {
   const datos = await ctx.download()
   if (!datos?.byteLength) throw new Error('No pude descargar ese archivo.')
   if (datos.byteLength > MAX_ENTRADA) throw new Error('El archivo supera el límite de 20 MB.')
-  return datos
+  return Buffer.from(datos)
 }
 
 export default {
   nombres: ['stickeraudio', 'stickersonido', 'sa'],
-  descripcion: 'combina un sticker con un sonido: el sticker suena al abrirlo',
-  uso: 'stickeraudio (respondé a un sticker con audio adjunto, o al revés)',
+  descripcion: 'convierte un video con sonido en sticker sonoro, o une un sticker/imagen con un audio',
+  uso: 'sa Pack | Autor (video con sonido, o sticker/imagen con un audio citado)',
   categoria: 'multimedia',
   ejecutar: async (m) => {
     const citado = m.getQuoted?.()
-    const audio = esAudio(m) ? m : esAudio(citado) ? citado : null
-    const sticker = esSticker(m) ? m : esSticker(citado) ? citado : null
-    if (!audio || !sticker || audio === sticker) {
-      return m.reply(`Respondé a un sticker con un audio adjunto (o al revés) y los combino: el sticker va a sonar al abrirlo.`)
+    const fuentes = [m, citado].filter(Boolean)
+    const visual = fuentes.find((c) => ['sticker', 'video', 'imagen'].includes(tipoDe(c)))
+    const sonido = fuentes.find((c) => tipoDe(c) === 'audio')
+
+    if (!visual) {
+      return m.reply(
+        'Mandá un video con sonido y usá el comando para volverlo sticker sonoro 🔊\n' +
+        'O respondé a un sticker o imagen con un audio citado para unirlos.\n' +
+        'Opcional: *sa MiPack | MiAutor* para renombrar el pack.'
+      )
     }
+
+    const embebido = tipoDe(visual) === 'sticker'
+      ? visual.message?.stickerMessage?.audioMessage || null
+      : null
+
+    if (!sonido && !embebido && tipoDe(visual) !== 'video') {
+      return m.reply('Falta el audio 🎧 Respondé a un audio con el sticker citado (o al revés) para unirlos.')
+    }
+
+    const bruto = (m.argText || '').trim()
+    const [packPedido, autorPedido] = bruto.split('|').map((s) => s.trim())
+
+    await m.react('⏳')
     let carpeta
     try {
       carpeta = await mkdtemp(path.join(tmpdir(), 'zyrix-sa-'))
-      const stickerBuf = await bajar(sticker)
-      const audioBuf = await bajar(audio)
-      const entrada = path.join(carpeta, `audio.${EXTENSION[mimetype(audio)] || 'bin'}`)
-      await writeFile(entrada, audioBuf)
-      const salida = path.join(carpeta, 'sonido.ogg')
-      await ffmpeg(['-i', entrada, '-map', '0:a:0', '-vn', '-t', '30', '-c:a', 'libopus', '-b:a', '48k', '-vbr', 'on', '-ac', '1', '-ar', '48000', '-f', 'ogg', salida])
-      const sonido = await readFile(salida)
-      if (!sonido.length) throw new Error('La conversión no generó audio.')
-      if (sonido.length > MAX_SALIDA) throw new Error('El audio convertido supera 9 MB. Probá con uno más corto.')
-      await sock.sendAudioSticker(m.chat, { sticker: stickerBuf, audio: sonido, quoted: m.event })
+
+      let tipoVisual = tipoDe(visual)
+      let stickerBuf = await bajar(visual)
+
+      let audioBruto
+      let objetivo = DURACION_MAXIMA
+
+      if (tipoVisual === 'video') {
+        audioBruto = sonido ? await bajar(sonido) : stickerBuf
+        objetivo = Math.min(Number(visual.media.seconds) || DURACION_MAXIMA, DURACION_MAXIMA)
+      } else if (sonido) {
+        audioBruto = await bajar(sonido)
+      } else if (embebido) {
+        audioBruto = Buffer.from(await sock.downloadMedia({ audioMessage: embebido }))
+      }
+
+      const tipoAudioCtx = sonido || (tipoVisual === 'video' ? visual : null)
+      const entradaAudio = path.join(carpeta, `audio.${(tipoAudioCtx && EXTENSION[mimetype(tipoAudioCtx)]) || 'bin'}`)
+      await writeFile(entradaAudio, audioBruto)
+      const segundosAudio = await duracionDeMedia(entradaAudio)
+      objetivo = Math.min(segundosAudio || objetivo, objetivo, DURACION_MAXIMA)
+
+      if (esWebp(stickerBuf)) {
+        if (!esWebpAnimado(stickerBuf)) {
+          const entrada = path.join(carpeta, 'sticker.webp')
+          await writeFile(entrada, stickerBuf)
+          const frame = path.join(carpeta, 'frame.png')
+          await ffmpeg(['-i', entrada, '-frames:v', '1', frame])
+          stickerBuf = await stickerAnimado(frame, path.join(carpeta, 'animado.webp'), { imagen: true, segundos: objetivo })
+        }
+      } else {
+        const ext = EXTENSION[mimetype(visual)] || (tipoVisual === 'video' ? 'mp4' : 'jpg')
+        const entrada = path.join(carpeta, `visual.${ext}`)
+        await writeFile(entrada, stickerBuf)
+        stickerBuf = await stickerAnimado(entrada, path.join(carpeta, 'sticker.webp'), {
+          imagen: tipoVisual !== 'video',
+          segundos: objetivo
+        })
+      }
+
+      if (packPedido) {
+        stickerBuf = ponerExifWebp(stickerBuf, packPedido.slice(0, 60), (autorPedido || m.pushName || packPedido).slice(0, 60))
+      }
+
+      const { audio, duracion } = await audioOpus(audioBruto, { duracion: objetivo })
+      const duracionSticker = (await duracionDeWebp(stickerBuf)) || duracion
+
+      await enviarSonoro(m.chat, { sticker: stickerBuf, audio, seconds: duracionSticker, quoted: m.event })
+      await m.react('✅')
+      if (packPedido) {
+        await m.reply(`🔊 *STICKER SONORO*\n✦ *Pack:* ${packPedido.slice(0, 60)}\n✦ *Autor:* ${(autorPedido || m.pushName || packPedido).slice(0, 60)}`)
+      }
     } catch (error) {
+      await m.react('❌')
       await m.reply(`⚠️ ${error?.message || 'No pude crear el sticker con audio.'}`)
     } finally {
       await rm(carpeta, { recursive: true, force: true }).catch(() => {})
