@@ -1,6 +1,6 @@
 // Zyrix Bot © Axelix09
 import { negrita, cursiva, chica, fuenteTitulo } from '../../src/ui.js'
-import { plural, infoCat, paginar } from './_catalogo.js'
+import { plural, infoCat } from './_catalogo.js'
 
 const codigo = (texto) => `\`${texto}\``
 
@@ -45,16 +45,14 @@ export const directorio = ({ comandos, categorias, p }) =>
     cursiva(`${chica('buscá con')} ${p}buscar <palabra>  ·  ${chica('detalle:')} ${p}menu <comando>`)
   ].join('\n\n')
 
-export const paginaCategoria = ({ cat, pagina = 1, p }) => {
+export const paginaCategoria = ({ cat, p }) => {
   if (cat.indice) {
     return [cabeza(cat), porInicial(cat.comandos, p), cursiva(cat.ayuda ? cat.ayuda(p) : `${chica('detalle de uno:')} ${p}menu <comando>`)].join('\n\n')
   }
-  const paginaActual = paginar(cat.comandos, pagina)
-  const lista = paginaActual.items.map((c) => lineaComando(c, p)).join('\n')
-  const navegacion = paginaActual.paginas > 1 ? `\n\nPágina ${paginaActual.actual}/${paginaActual.paginas}` : ''
+  const lista = cat.comandos.map((c) => lineaComando(c, p)).join('\n')
   return [
     cabeza(cat),
-    lista + navegacion,
+    lista,
     cursiva(`${chica('detalle de uno:')} ${p}menu <comando>`)
   ].join('\n\n')
 }

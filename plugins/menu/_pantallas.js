@@ -1,7 +1,7 @@
 // Zyrix Bot © Axelix09
 import { bot, cfg } from '../../src/contexto.js'
 import { duracion, chica } from '../../src/ui.js'
-import { totalComandos, buscarComando, paginar } from './_catalogo.js'
+import { totalComandos, buscarComando } from './_catalogo.js'
 import { principal, directorio, paginaCategoria, detalle, todoEnTexto } from './_texto.js'
 import { botonLista, seccionesCategorias, seccionesComandos, botonesCategoria, botonesDirectorio } from './_botones.js'
 import { IMAGENES, imagenCategoria, enviarTexto, enviarInteractivo, conRespaldo } from './_envio.js'
@@ -40,14 +40,14 @@ export const enviarDirectorio = (m, categorias, p) =>
     botones: botonesDirectorio({ p, canal: urlCanal() })
   }), () => enviarTexto(m, directorio({ ...datos(m, categorias, p), categorias })))
 
-export const enviarCategoria = (m, cat, p, pagina = 1) => {
-  const paginaInfo = cat.indice ? { actual: 1, paginas: 1 } : paginar(cat.comandos, pagina)
-  const texto = paginaCategoria({ cat, pagina: paginaInfo.actual, p })
-  return conRespaldo('la categoría', () => enviarInteractivo(m, {
+export const enviarCategoria = (m, cat, p) => {
+  const texto = paginaCategoria({ cat, p })
+  const corto = texto.length <= 1000
+  return conRespaldo('la categoría', () => corto ? enviarInteractivo(m, {
     imagen: imagenCategoria(cat.clave),
     texto,
-    botones: botonesCategoria({ cat, actual: paginaInfo.actual, paginas: paginaInfo.paginas, p })
-  }), () => enviarTexto(m, texto))
+    botones: botonesCategoria({ cat, p })
+  }) : enviarTexto(m, texto), () => enviarTexto(m, texto))
 }
 
 export const enviarLista = (m, cat, p) => {
