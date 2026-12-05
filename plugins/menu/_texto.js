@@ -45,17 +45,15 @@ export const directorio = ({ comandos, categorias, p }) =>
     cursiva(`${chica('buscá con')} ${p}buscar <palabra>  ·  ${chica('detalle:')} ${p}menu <comando>`)
   ].join('\n\n')
 
-export const paginaCategoria = ({ cat, p, largo = 52 }) => {
-  if (cat.indice) {
-    return [cabeza(cat), porInicial(cat.comandos, p), cursiva(cat.ayuda ? cat.ayuda(p) : `${chica('detalle de uno:')} ${p}menu <comando>`)].join('\n\n')
-  }
-  const lista = cat.comandos.map((c) => lineaComando(c, p, largo)).join('\n')
-  return [
-    cabeza(cat),
-    lista,
-    cursiva(`${chica('detalle de uno:')} ${p}menu <comando>`)
-  ].join('\n\n')
+export const listaCategoria = ({ cat, p, largo = 52 }) => {
+  const lista = cat.indice
+    ? porInicial(cat.comandos, p)
+    : cat.comandos.map((c) => lineaComando(c, p, largo)).join('\n')
+  return [lista, cursiva(cat.ayuda && cat.indice ? cat.ayuda(p) : `${chica('detalle de uno:')} ${p}menu <comando>`)].join('\n\n')
 }
+
+export const paginaCategoria = ({ cat, p, largo = 52 }) =>
+  [cabeza(cat), listaCategoria({ cat, p, largo })].join('\n\n')
 
 export const detalle = ({ entrada, p, espera }) => {
   const categoria = infoCat(entrada.category || 'otros')
