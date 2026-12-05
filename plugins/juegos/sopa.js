@@ -1,0 +1,133 @@
+// Zyrix Bot © Axelix09
+import { readFileSync } from 'node:fs'
+import { dinero } from '../../src/economia.js'
+import { premiar } from '../../src/juegos.js'
+import { azar, identidad, mezclar, normalizar, dormir } from '../../src/util.js'
+import { arroba, negrita, mono, chica } from '../../src/ui.js'
+import { bot, sock } from '../../src/contexto.js'
+import { cabecera, notaTope } from './_juegos.js'
+import { tomar, soltar, anunciarCierre } from './_motor.js'
+
+const PALABRAS = JSON.parse(readFileSync(new URL('../../data/palabras.json', import.meta.url), 'utf8'))
+
+const LADO = 12
+
+const CUANTAS = 8
+
+const PREMIO = 45
+
+const SEGUNDOS = 120
+
+const LETRAS = 'abcdefghijklmnñopqrstuvwxyz'
+
+const elegibles = () => {
+  const porCategoria = new Map()
+  for (const p of PALABRAS) {
+    if (!/^[a-z]{4,8}$/.test(p.palabra)) continue
+    const lista = porCategoria.get(p.categoria) || []
+    lista.push(p)
+    porCategoria.set(p.categoria, lista)
+  }
+  const validas = [...porCategoria.entries()].filter(([, l]) => l.length >= CUANTAS)
+  return validas.length ? azar(validas) : ['Palabras', PALABRAS.filter((p) => /^[a-z]{4,8}$/.test(p.palabra))]
+}
+
+const encaja = (grilla, palabra, f, c, df, dc) => {
+  for (let i = 0; i < palabra.length; i++) {
+    const x = f + df * i
+    const y = c + dc * i
+    if (x < 0 || x >= LADO || y < 0 || y >= LADO || (grilla[x][y] && grilla[x][y] !== palabra[i])) return false
+  }
+  return true
+}
+
+const armarGrilla = (palabras) => {
+  for (let intento = 0; intento < 12; intento++) {
+    const grilla = Array.from({ length: LADO }, () => Array(LADO).fill(null))
+    const puestas = []
+    for (const palabra of palabras) {
+      const dirs = mezclar([[0, 1], [1, 0], [1, 1], [1, -1]])
+      let puesta = false
+      for (let i = 0; i < 160 && !puesta; i++) {
+        const [df, dc] = azar(dirs)
+        const f = arranque(df, palabra.length)
+        const c = arranque(dc, palabra.length)
+        if (!encaja(grilla, palabra, f, c, df, dc)) continue
+        for (let j = 0; j < palabra.length; j++) grilla[f + df * j][c + dc * j] = palabra[j]
+        puesta = true
+      }
+      if (puesta) puestas.push(palabra)
+    }
+    if (puestas.length >= CUANTAS - 2) {
+      for (const fila of grilla) for (let i = 0; i < LADO; i++) if (!fila[i]) fila[i] = azar([...LETRAS])
+      return { grilla, puestas }
+    }
+  }
+  return null
+}
+
+const arranque = (delta, largo) => {
+  const margen = LADO - largo
+  if (delta > 0) return Math.floor(Math.random() * (margen + 1))
+  if (delta < 0) return largo - 1 + Math.floor(Math.random() * (margen + 1))
+  return Math.floor(Math.random() * LADO)
+}
+
+const dibujar = (grilla) => mono(grilla.map((fila) => fila.map((c) => c.toUpperCase()).join(' ')).join('\n'))
+
+export default {
+  nombres: ['sopa', 'sopadeletras'],
+  soloGrupo: true,
+  descripcion: 'sopa de letras: encontrá las palabras escondidas en la grilla',
+  uso: 'sopa',
+  categoria: 'juegos',
+  espera: 15,
+  ejecutar: async (m) => {
+    if (!tomar(m, 'Sopa de letras')) return
+    try {
+      const [categoria, candidatos] = elegibles()
+      const seleccion = mezclar(candidatos).slice(0, CUANTAS).map((p) => p.palabra)
+      const mesa = armarGrilla(seleccion)
+      if (!mesa) return m.reply('No pude armar la sopa ahora, probá de nuevo 🍜')
+      const { grilla, puestas } = mesa
+      const restantes = new Set(puestas)
+      const encontradas = new Map()
+
+      await m.say(`${cabecera('🍜', 'Sopa de letras', `${puestas.length} palabras`, categoria, `⏱ ${Math.round(SEGUNDOS / 60)} min`)}\n${dibujar(grilla)}\n${chica('Escribí las palabras que encuentres. Cada palabra suma para el primero que la diga.')}`)
+
+      const inicio = Date.now()
+      while (restantes.size && Date.now() < inicio + SEGUNDOS * 1000) {
+        const r = await sock.waitForMessage((x) => {
+          if (x.chat !== m.chat || x.fromMe || !x.text || bot.parse(x.text)) return false
+          const t = normalizar(x.text).replace(/[^a-zñ ]+/g, '').trim()
+          return t.length >= 4 && restantes.has(t)
+        }, Math.max(inicio + SEGUNDOS * 1000 - Date.now(), 50))
+        if (!r) break
+
+        const t = normalizar(r.text).replace(/[^a-zñ ]+/g, '').trim()
+        restantes.delete(t)
+        const id = identidad(sock, r.sender)
+        const fila = encontradas.get(id) || { jid: r.sender, id, palabras: [] }
+        fila.palabras.push(t)
+        encontradas.set(id, fila)
+        const res = premiar(m.chat, id, 'sopa', PREMIO)
+        await sock.sendText(m.chat, [
+          `✅ ${arroba(r.sender)} ${chica('encontró')} ${negrita(t.toUpperCase())}  ${chica(`(${puestas.length - restantes.size}/${puestas.length})`)}`,
+          `> ${chica('Premio')} ▸ ▲ ${dinero(res.pagado)}`,
+          notaTope(res, 'Sopa de letras')
+        ].filter(Boolean).join('\n'), { mentions: [r.sender] })
+        await anunciarCierre(m.chat, res)
+      }
+
+      if (restantes.size) {
+        await m.say(`⌛ ${negrita('Se terminó el tiempo')}\n> ${chica('Quedaban')} ▸ ${[...restantes].map((p) => negrita(p.toUpperCase())).join(', ')}`)
+      } else {
+        const podio = [...encontradas.values()].sort((a, b) => b.palabras.length - a.palabras.length).slice(0, 3)
+        const medallas = ['🥇', '🥈', '🥉']
+        await sock.sendText(m.chat, `🏁 ${negrita('Sopa completa!')}\n${podio.map((f, i) => `${medallas[i]} ${arroba(f.jid)}  ${chica(`${f.palabras.length} palabras`)}`).join('\n')}`, { mentions: podio.map((f) => f.jid) })
+      }
+    } finally {
+      soltar(m)
+    }
+  }
+}
