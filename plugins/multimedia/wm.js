@@ -26,7 +26,7 @@ export default {
       let webp = esSticker ? await readFile(origen) : null
       if (!webp || !esWebp(webp)) {
         if (esVideo(ctx)) {
-          await ffmpeg(['-i', origen, '-t', '6', '-an', '-vf', 'fps=12,scale=512:512:force_original_aspect_ratio=decrease,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=0x00000000,format=yuva420p', '-loop', '0', '-c:v', 'libwebp_anim', '-quality', '65', salida])
+          await ffmpeg(['-i', origen, '-t', '12', '-an', '-vf', 'fps=12,scale=512:512:force_original_aspect_ratio=decrease,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=0x00000000,format=yuva420p', '-loop', '0', '-c:v', 'libwebp_anim', '-quality', '65', salida])
         } else {
           await ffmpeg(['-i', origen, '-frames:v', '1', '-vf', 'scale=512:512:force_original_aspect_ratio=decrease,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=0x00000000,format=yuva420p', '-an', '-c:v', 'libwebp', '-quality', '78', salida])
         }

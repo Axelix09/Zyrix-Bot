@@ -5,7 +5,7 @@ import path from 'node:path'
 import { sock } from '../../src/contexto.js'
 import { ejecutar, ffmpeg } from './_multimedia.js'
 
-export const DURACION_MAXIMA = 10
+export const DURACION_MAXIMA = 12
 export const AUDIO_MAX_BYTES = 950000
 export const STICKER_MAX_BYTES = 1000000
 
