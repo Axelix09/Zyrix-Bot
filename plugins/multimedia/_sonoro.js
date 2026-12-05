@@ -54,6 +54,15 @@ export const duracionDeMedia = async (archivo) => {
   }
 }
 
+export const tieneAudio = async (archivo) => {
+  try {
+    const r = await ejecutar('ffmpeg', ['-hide_banner', '-i', archivo], { timeout: 15000, maxBuffer: 1024 * 1024 })
+    return /Stream #.*Audio:/.test(String(r.stderr))
+  } catch (error) {
+    return /Stream #.*Audio:/.test(String(error?.stderr))
+  }
+}
+
 const PERFILES = [
   { fps: 12, calidad: 75 },
   { fps: 10, calidad: 60 },
@@ -90,6 +99,7 @@ export const audioOpus = async (buffer, { duracion = DURACION_MAXIMA } = {}) => 
     const intermedio = path.join(carpeta, 'medio.ogg')
     const salida = path.join(carpeta, 'salida.ogg')
     await writeFile(entrada, buffer)
+    if (!(await tieneAudio(entrada))) throw new Error('la entrada no tiene pista de audio.')
     const origen = await duracionDeMedia(entrada)
     const limite = Math.max(0.5, Math.min(duracion, origen ?? duracion))
     await ffmpeg(['-i', entrada, '-map', '0:a:0', '-vn', '-sn', '-dn', '-t', limite.toFixed(3), '-ac', '2', '-ar', '48000', '-c:a', 'libopus', '-b:a', '64k', '-f', 'ogg', intermedio])

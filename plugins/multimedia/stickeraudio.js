@@ -6,7 +6,7 @@ import { sock } from '../../src/contexto.js'
 import { ffmpeg, mimetype, EXTENSION, MAX_ENTRADA, esVideo, esImagen, esAudio } from './_multimedia.js'
 import {
   DURACION_MAXIMA, duracionDeMedia, duracionDeWebp, esWebp, esWebpAnimado,
-  audioOpus, stickerAnimado, enviarSonoro, ponerExifWebp
+  tieneAudio, audioOpus, stickerAnimado, enviarSonoro, ponerExifWebp
 } from './_sonoro.js'
 
 const esSticker = (ctx) => ctx?.media?.type === 'sticker' || mimetype(ctx) === 'image/webp'
@@ -80,6 +80,11 @@ export default {
       const tipoAudioCtx = sonido || (tipoVisual === 'video' ? visual : null)
       const entradaAudio = path.join(carpeta, `audio.${(tipoAudioCtx && EXTENSION[mimetype(tipoAudioCtx)]) || 'bin'}`)
       await writeFile(entradaAudio, audioBruto)
+      if (!(await tieneAudio(entradaAudio))) {
+        throw new Error(tipoVisual === 'video' && !sonido
+          ? 'Ese video no tiene pista de audio 🔇 Probá con .ssin para un sticker sin sonido.'
+          : 'Ese archivo no tiene pista de audio 🔇')
+      }
       const segundosAudio = await duracionDeMedia(entradaAudio)
       objetivo = Math.min(segundosAudio || objetivo, objetivo, DURACION_MAXIMA)
 
