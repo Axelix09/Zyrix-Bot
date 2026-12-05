@@ -2,7 +2,7 @@
 import { bot, cfg } from '../../src/contexto.js'
 import { duracion, chica } from '../../src/ui.js'
 import { totalComandos, buscarComando } from './_catalogo.js'
-import { principal, directorio, paginaCategoria, detalle, todoEnTexto } from './_texto.js'
+import { principal, directorio, paginaCategoria, resumenCategoria, detalle, todoEnTexto } from './_texto.js'
 import { botonLista, seccionesCategorias, seccionesComandos, botonesCategoria, botonesDirectorio } from './_botones.js'
 import { IMAGENES, imagenCategoria, enviarTexto, enviarInteractivo, conRespaldo } from './_envio.js'
 
@@ -43,11 +43,13 @@ export const enviarDirectorio = (m, categorias, p) =>
 export const enviarCategoria = (m, cat, p) => {
   const texto = paginaCategoria({ cat, p })
   const corto = texto.length <= 1000
-  return conRespaldo('la categoría', () => corto ? enviarInteractivo(m, {
+  return conRespaldo('la categoría', () => enviarInteractivo(m, {
     imagen: imagenCategoria(cat.clave),
-    texto,
-    botones: botonesCategoria({ p })
-  }) : enviarTexto(m, texto), () => enviarTexto(m, texto))
+    texto: corto ? texto : resumenCategoria({ cat, p }),
+    botones: corto
+      ? botonesCategoria({ p })
+      : [botonLista(`📋 ${chica('comandos')}`, seccionesComandos(cat, cat.comandos, p)), ...botonesCategoria({ p })]
+  }), () => enviarTexto(m, texto))
 }
 
 

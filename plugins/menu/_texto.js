@@ -45,6 +45,9 @@ export const directorio = ({ comandos, categorias, p }) =>
     cursiva(`${chica('buscá con')} ${p}buscar <palabra>  ·  ${chica('detalle:')} ${p}menu <comando>`)
   ].join('\n\n')
 
+export const resumenCategoria = ({ cat, p }) =>
+  [cabeza(cat), cursiva(`${chica('tocá')} 📋 ${chica('comandos')} ${chica('para ver los')} ${cat.comandos.length}.  ·  ${chica('detalle de uno:')} ${p}menu <comando>`)].join('\n\n')
+
 export const paginaCategoria = ({ cat, p }) => {
   if (cat.indice) {
     return [cabeza(cat), porInicial(cat.comandos, p), cursiva(cat.ayuda ? cat.ayuda(p) : `${chica('detalle de uno:')} ${p}menu <comando>`)].join('\n\n')
