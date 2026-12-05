@@ -15,6 +15,8 @@ process.on('exit', guardarTodo)
 
 info('Iniciando Zyrix Bot...')
 
+if (!mongoActivo()) aviso('MongoDB no está configurado: los datos se guardan en JSON local')
+
 await start({
   session: './session',
   phoneNumber: config.numero || (() => promptPhone('Número (con código de país, sin +): ')),
@@ -56,7 +58,12 @@ await start({
     instalarInteractivo(bot)
     instalarControl(bot)
 
-    bot.on('command', ({ m }) => m.react('✅').catch(() => {}))
+    bot.on('command', ({ m, command }) => {
+      m.react('✅').catch(() => {})
+      const nombre = command?.names?.[0] || m.command || '?'
+      const de = m.pushName || m.number || m.sender
+      info(`[cmd] ${m.prefix}${nombre} · ${de}${m.isGroup ? ` · grupo ${m.chat}` : ''}`)
+    })
     bot.on('command.error', ({ m, command, error: e }) => {
       error(`[${command?.names?.[0] ?? '?'}] ${e?.message || e}`)
       m?.react?.('❌').catch(() => {})

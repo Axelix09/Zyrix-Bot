@@ -46,14 +46,21 @@ export const enviarTexto = async (m, texto) => {
 }
 
 export const enviarInteractivo = async (m, { imagen, texto, botones }) => {
-  const foto = await cargarImagen(imagen)
-  return sock.sendInteractive(m.chat, {
-    ...(foto ? { image: foto } : {}),
+  const opciones = {
     text: conLetras(texto),
     footer: `${cfg.nombre} · ${cfg.prefijos[0]}menu`,
     buttons: botones,
     quoted: citar(m)
-  })
+  }
+  const foto = await cargarImagen(imagen)
+  if (foto) {
+    try {
+      return await sock.sendInteractive(m.chat, { ...opciones, image: foto })
+    } catch (error) {
+      if (!/upload|fetch|media|network|econn|enotfound|timeout/i.test(String(error?.message || error))) throw error
+    }
+  }
+  return sock.sendInteractive(m.chat, opciones)
 }
 
 export const conRespaldo = async (etiqueta, intento, respaldo) => {
