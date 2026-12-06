@@ -6,7 +6,7 @@ import { enviarDocumento, limiteMB, megas } from './_medios.js'
 const P = PLATAFORMAS.gdrive
 
 export default {
-  nombres: ['gdrive', 'drive'],
+  nombres: ['gdrive', 'drive', 'googledrive'],
   categoria: 'descargas',
   descripcion: 'bajá un archivo público de Google Drive',
   uso: 'gdrive <enlace>',

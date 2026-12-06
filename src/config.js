@@ -2,11 +2,14 @@
 const duenos = []
 
 const numero = ''
-const canal = ''
+const canal = 'https://whatsapp.com/channel/0029Vb6OR9O2v1IvoXO5oT2c'
+const comunidad = 'https://chat.whatsapp.com/EvpkXAuDcCvJuU8HJT1n6V'
 
 export default {
   nombre: 'Zyrix Bot',
+  nombreDueno: 'Axelix',
   canal,
+  comunidad,
   numero,
   duenos,
   prefijos: ['%'],

@@ -15,11 +15,13 @@ const normalizar = (d) => {
   return null
 }
 
+const nombreDueno = () => cfg.nombreDueno || cfg.nombre
+
 const vcardDe = ({ nombre, numero }) =>
   [
     'BEGIN:VCARD',
     'VERSION:3.0',
-    `FN:${nombre || cfg.nombre}`,
+    `FN:${nombre || nombreDueno()}`,
     `ORG:${cfg.nombre}`,
     `TEL;type=CELL;type=VOICE;waid=${numero}:+${numero}`,
     'END:VCARD'
@@ -35,13 +37,14 @@ export default {
       return m.reply(tarjeta('Creador', [chica('Sin contacto configurado. Cargá tu número en `duenos` dentro de src/config.js.')]))
     }
     const texto = tarjeta('Creador', [
-      ...creadores.map((c) => `👑 ${c.nombre || cfg.nombre}`),
-      cfg.canal && `📢 ${cfg.canal}`,
+      ...creadores.map((c) => `👑 ${c.nombre || nombreDueno()}`),
+      cfg.canal && `📢 Canal: ${cfg.canal}`,
+      cfg.comunidad && `👥 Comunidad: ${cfg.comunidad}`,
       cursiva('Tocá el contacto de arriba para guardar')
     ])
     try {
       await sock.sendMessage(m.chat, {
-        contacts: creadores.map((c) => ({ displayName: c.nombre || cfg.nombre, vcard: vcardDe(c) }))
+        contacts: creadores.map((c) => ({ displayName: c.nombre || nombreDueno(), vcard: vcardDe(c) }))
       }, { quoted: m.event })
     } catch {}
     await m.reply(texto)
