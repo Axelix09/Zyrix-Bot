@@ -1,7 +1,7 @@
 // Zyrix Bot © Axelix09
 import fs from 'node:fs'
 import path from 'node:path'
-import { PLUGINS, categoriaValida, categorias, archivosDe, esPluginCargable, rutaDeRelativo, cargar, descargar } from './_plugins.js'
+import { PLUGINS, categoriaValida, archivosDe, esPluginCargable, rutaDeRelativo, cargar, descargar } from './_plugins.js'
 
 export default {
   nombres: ['renombrarcarpeta', 'renamecarpeta'],

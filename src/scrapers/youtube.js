@@ -61,10 +61,6 @@ const resultCache = new Map();
 const inflight = new Map();
 let proxyAgentPromise = null;
 
-function pickProfile() {
-  return PROFILES[Math.floor(Math.random() * PROFILES.length)];
-}
-
 function isYouTubeUrl(input) {
   return /^(https?:\/\/)?((www|m|music)\.)?(youtube\.com|youtu\.be)\//i.test(input);
 }
@@ -276,7 +272,7 @@ async function getYouTubeMetadata(url, signal, searchResult = null) {
 
 function safeFilename(title, type) {
   const base = String(title || 'youtube-video')
-    .replace(/[\/:*?"<>|]/g, ' ')
+    .replace(/[\\/:*?"<>|]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 120) || 'youtube-video';
