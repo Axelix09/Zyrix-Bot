@@ -83,7 +83,11 @@ const TOPE_CONSULTA = 6000
 export const conTope = (promesa, ms = TOPE_CONSULTA) => Promise.race([promesa.catch(() => null), dormir(ms)])
 
 export const fotoPerfil = async (sock, jid, candidatos = []) => {
-  const objetivos = [...new Set([jid, ...candidatos].filter(Boolean))]
+  let alias = []
+  try {
+    alias = sock.getJidAliases?.(jid) || []
+  } catch {}
+  const objetivos = [...new Set([jid, ...candidatos, ...alias].filter(Boolean))]
   if (!objetivos.length) return FOTO_DEFECTO
   const guardada = cacheFotos.get(objetivos[0])
   if (guardada && Date.now() < guardada.hasta) return guardada.url

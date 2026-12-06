@@ -15,19 +15,16 @@ export default {
     const quien = objetivo(m) || m.sender
     const id = identidad(bot.sock, quien)
     const num = id || quien.split('@')[0].split(':')[0]
+    const p = m.isGroup ? await conTope(bot.sock.groups.participant(m.chat, quien), 5000) : null
     const lineas = [`📱 Número: ${num}`]
     if (quien === m.sender && m.pushName) lineas.unshift(`👤 Nombre: ${m.pushName}`)
-    let alias = []
-    try {
-      alias = bot.sock.getJidAliases(quien) || []
-    } catch {}
-    const [p, bio, url] = await Promise.all([
-      m.isGroup ? conTope(bot.sock.groups.participant(m.chat, quien), 5000) : Promise.resolve(null),
+    const pnJid = p?.jid || p?.phoneNumber || `${num}@s.whatsapp.net`
+    const [bio, url] = await Promise.all([
       Promise.all([
-        conTope(bot.sock.fetchStatus(`${num}@s.whatsapp.net`), 4000),
+        conTope(bot.sock.fetchStatus(pnJid), 4000),
         conTope(bot.sock.fetchStatus(quien), 4000)
       ]).then((b) => b.find(Boolean)),
-      fotoPerfil(bot.sock, quien, [...alias, id && `${id}@s.whatsapp.net`])
+      fotoPerfil(bot.sock, quien, [pnJid, p?.lid, id && `${id}@s.whatsapp.net`])
     ])
     if (p) {
       lineas.push(`🛡️ Rol: ${p.isSuperAdmin || p.isOwner ? 'creador' : p.isAdmin ? 'admin' : 'miembro'}`)
