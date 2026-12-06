@@ -1,5 +1,5 @@
 // Zyrix Bot © Axelix09
-import { sumar, espera, saldo, pagaDe, enfriamientoDe, regalarItem, escudos } from '../../src/economia.js'
+import { sumar, espera, saldo, pagaDe, enfriamientoDe, regalarItem, escudos, dinero } from '../../src/economia.js'
 import { azar, entero } from '../../src/util.js'
 import { chica } from '../../src/ui.js'
 import { CAT, HORA, yo, hallazgo, enfriamiento, trasRejas } from './_economia.js'
@@ -9,7 +9,7 @@ const SUELTA = ['escudo', 'boost', 'vip']
 export default {
   nombres: ['minar', 'mine'],
   ...CAT,
-  descripcion: 'minar cada 20 minutos (a veces sale una gema con tesoro)',
+  descripcion: 'minar cada 20 minutos (cuidado con el derrumbe)',
   ejecutar: (m) => {
     const rejas = trasRejas(m, '⛏️', 'MINA')
     if (rejas) return m.reply(rejas)
@@ -17,9 +17,15 @@ export default {
     const descanso = enfriamientoDe(id, HORA / 3)
     const faltan = espera(id, 'minado', descanso)
     if (faltan) return m.reply(enfriamiento('⛏️', 'MINA', faltan, descanso, 'Te falta descansar los brazos.'))
-    if (Math.random() < 0.12) {
+    const suerte = Math.random()
+    if (suerte < 0.08) {
+      const perdida = Math.min(saldo(id), entero(15, 40))
+      if (perdida) sumar(id, -perdida)
+      return m.reply(hallazgo({ icono: '⛏️', oficio: 'MINA', escena: `💥 La galería se derrumbó: perdiste ${dinero(perdida)} en herramientas.`, rareza: 'vacio', total: saldo(id) }))
+    }
+    if (suerte < 0.2) {
       const clave = azar(SUELTA)
-      const item = Math.random() < 0.25 ? regalarItem(id, clave) : null
+      const item = regalarItem(id, clave)
       if (item) {
         return m.reply(`${hallazgo({ icono: '⛏️', oficio: 'MINA', escena: `💎 Una veta brillante: dentro había un ${item.nombre}!`, rareza: 'epico', total: saldo(id) })}\n${item.icono} ${chica(item.detalle)}${clave === 'escudo' ? chica(` (tenés ${escudos(id)})`) : ''}`)
       }
