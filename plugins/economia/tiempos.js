@@ -16,6 +16,7 @@ const PREMIOS = [
 
 export default {
   nombres: ['tiempos', 'cooldowns'],
+  reaccion: '⏱️',
   ...CAT,
   descripcion: 'qué premios ya podés cobrar y cuáles todavía no',
   ejecutar: (m) => {

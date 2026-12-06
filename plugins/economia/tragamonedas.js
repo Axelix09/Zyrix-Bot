@@ -8,6 +8,7 @@ const FIGURAS = ['🍒', '🍋', '🍇', '🔔', '⭐', '💎']
 
 export default {
   nombres: ['tragamonedas', 'slots'],
+  reaccion: '🎰',
   ...CAT,
   descripcion: 'tragamonedas con premios de hasta ×15',
   uso: 'slots 100|todo',

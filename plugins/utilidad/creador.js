@@ -29,6 +29,7 @@ const vcardDe = ({ nombre, numero }) =>
 
 export default {
   nombres: ['creador', 'owner'],
+  reaccion: '👑',
   descripcion: 'contacto del dueño',
   categoria: 'utilidad',
   ejecutar: async (m) => {

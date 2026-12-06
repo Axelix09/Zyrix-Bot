@@ -7,6 +7,7 @@ const P = PLATAFORMAS.gdrive
 
 export default {
   nombres: ['gdrive', 'drive', 'googledrive'],
+  reaccion: '📂',
   categoria: 'descargas',
   descripcion: 'bajá un archivo público de Google Drive',
   uso: 'gdrive <enlace>',

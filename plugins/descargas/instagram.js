@@ -11,6 +11,7 @@ const MAX_VIDEOS = 5
 
 export default {
   nombres: ['instagram', 'ig', 'insta', 'reel'],
+  reaccion: '📸',
   categoria: 'descargas',
   descripcion: 'bajá un reel, video o fotos de Instagram',
   uso: 'instagram <enlace>',

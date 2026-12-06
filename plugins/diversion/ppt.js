@@ -8,6 +8,7 @@ const GANA = { piedra: 'tijera', papel: 'piedra', tijera: 'papel' }
 
 export default {
   nombres: ['ppt', 'piedrapapeltijera'],
+  reaccion: '✌️',
   descripcion: 'piedra, papel o tijera',
   uso: 'ppt piedra',
   categoria: 'diversion',

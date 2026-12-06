@@ -11,6 +11,7 @@ const activos = new Set()
 
 export default {
   nombres: ['duelo', 'duel'],
+  reaccion: '⚔️',
   soloGrupo: true,
   descripcion: 'duelo de dados apostando monedas (con revancha)',
   uso: 'duelo @user 100',

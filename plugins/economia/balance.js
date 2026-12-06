@@ -7,6 +7,7 @@ import { CAT, yo, libro, titulo, pista, num } from './_economia.js'
 
 export default {
   nombres: ['balance', 'saldo', 'bal', 'banco'],
+  reaccion: '💳',
   ...CAT,
   descripcion: 'tu saldo o el de alguien',
   uso: 'balance [@user]',

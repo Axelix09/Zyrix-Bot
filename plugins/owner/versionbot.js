@@ -14,6 +14,7 @@ const versionZyrix = (() => {
 
 export default {
   nombres: ['versionbot', 'runtime'],
+  reaccion: 'ℹ️',
   ...OWNER,
   descripcion: 'muestra la versión del runtime',
   ejecutar: (m) => m.reply(tarjeta('Runtime', [

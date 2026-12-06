@@ -42,6 +42,7 @@ const tambor = (s) => mono(`┃ ${s[0].s} │ ${s[1].s} │ ${s[2].s} ┃`)
 
 export default {
   nombres: ['slots', 'tragamonedas'],
+  reaccion: '🎰',
   descripcion: 'tragamonedas con jackpot progresivo (el pozo crece con cada jugada perdida)',
   uso: 'slots 100|todo',
   categoria: 'juegos',

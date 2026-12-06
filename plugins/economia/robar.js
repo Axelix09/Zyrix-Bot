@@ -9,6 +9,7 @@ const CARCEL_MS = 15 * 60000
 
 export default {
   nombres: ['robar', 'rob'],
+  reaccion: '🥷',
   ...CAT,
   descripcion: 'intentá robar monedas (riesgoso: si te agarran, cárcel y multa)',
   uso: 'robar @user',

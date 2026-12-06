@@ -5,6 +5,7 @@ import { extraerUrl } from '../descargas/_descarga.js'
 
 export default {
   nombres: ['acortar', 'shorturl', 'short'],
+  reaccion: '✂️',
   categoria: 'utilidad',
   descripcion: 'acortá un enlace largo',
   uso: 'acortar <enlace>',

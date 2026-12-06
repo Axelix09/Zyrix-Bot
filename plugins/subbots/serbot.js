@@ -8,6 +8,7 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms))
 
 export default {
   nombres: ['serbot', 'jadibot', 'code'],
+  reaccion: '🔗',
   descripcion: 'conectá tu número como sub-bot: te doy un código para vincular WhatsApp',
   uso: 'serbot [numero]',
   espera: 5,
