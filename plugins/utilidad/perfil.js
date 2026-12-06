@@ -1,6 +1,6 @@
 // Zyrix Bot © Axelix09
 import { tarjeta } from '../../src/ui.js'
-import { objetivo, identidad, fotoPerfil, FOTO_DEFECTO } from '../../src/util.js'
+import { objetivo, identidad, fotoPerfil, conTope, FOTO_DEFECTO } from '../../src/util.js'
 import { total, dinero } from '../../src/economia.js'
 import { grupo } from '../../src/settings.js'
 import { bot } from '../../src/contexto.js'
@@ -17,10 +17,17 @@ export default {
     const num = id || quien.split('@')[0].split(':')[0]
     const lineas = [`📱 Número: ${num}`]
     if (quien === m.sender && m.pushName) lineas.unshift(`👤 Nombre: ${m.pushName}`)
+    let alias = []
+    try {
+      alias = bot.sock.getJidAliases(quien) || []
+    } catch {}
     const [p, bio, url] = await Promise.all([
-      m.isGroup ? bot.sock.groups.participant(m.chat, quien).catch(() => null) : Promise.resolve(null),
-      bot.sock.fetchStatus(quien).catch(() => null),
-      fotoPerfil(bot.sock, quien, [id && `${id}@s.whatsapp.net`])
+      m.isGroup ? conTope(bot.sock.groups.participant(m.chat, quien), 5000) : Promise.resolve(null),
+      Promise.all([
+        conTope(bot.sock.fetchStatus(`${num}@s.whatsapp.net`), 4000),
+        conTope(bot.sock.fetchStatus(quien), 4000)
+      ]).then((b) => b.find(Boolean)),
+      fotoPerfil(bot.sock, quien, [...alias, id && `${id}@s.whatsapp.net`])
     ])
     if (p) {
       lineas.push(`🛡️ Rol: ${p.isSuperAdmin || p.isOwner ? 'creador' : p.isAdmin ? 'admin' : 'miembro'}`)
