@@ -11,6 +11,7 @@ import { instalar as instalarControl } from './control.js'
 import { ajustes, marcar } from './subbot-datos.js'
 import { registrar, desregistrar, digitos } from './subbot-registry.js'
 import { debeIgnorar, invalidarPolitica } from './subbot-policy.js'
+import { instalarReacciones } from './reacciones.js'
 import { ok, aviso, error as consolaError } from './consola.js'
 
 const CARPETA = path.resolve('sesiones', 'subbots')
@@ -191,6 +192,7 @@ const crearBotSubbot = (sock, numero, entrada) => {
   sock.off('message', original)
   sock.on('message', envuelto)
   botSub.handler = envuelto
+  instalarReacciones(botSub)
   botSub.on('command', () => {
     if (entrada.stats) entrada.stats.comandos++
   })
