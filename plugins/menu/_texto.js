@@ -1,6 +1,6 @@
 // Zyrix Bot © Axelix09
 import { cfg } from '../../src/contexto.js'
-import { negrita, cursiva, chica } from '../../src/ui.js'
+import { negrita, cursiva, chica, fuenteTitulo } from '../../src/ui.js'
 import { plural, infoCat } from './_catalogo.js'
 
 const codigo = (texto) => `\`${texto}\``
@@ -13,58 +13,40 @@ export const corto = (texto, largo) => {
 
 export const lineaComando = (c, p, largo = 52) => `▸ ${negrita(`${p}${c.names[0]}`)}${c.description && largo > 0 ? ` — ${chica(corto(c.description, largo))}` : ''}`
 
-const bordeSuperior = (titulo) => {
-  const inicio = `┌─[ ${titulo} ]`
-  return fila(inicio + '─'.repeat(Math.max(1, ANCHO_FILA - inicio.length - 1)) + '┐')
-}
+export const lineaSub = (c, p, largo = 52) => `┊ ◈ ${p}${c.names[0]}${c.description && largo > 0 ? ` — ${chica(corto(c.description, largo))}` : ''}`
 
-const cajaCategoria = (cat) =>
-  [
-    bordeSuperior(`${cat.emoji} ${corto(cat.titulo, 20)}`),
-    filaDatos('comandos', String(cat.comandos.length)),
-    fila(`│ ${celda(cat.resumen.replace(/\s[yʏ]\s/, ' ◇ '), 25)} │`),
-    fila(`└${'─'.repeat(ANCHO_FILA - 2)}┘`)
-  ].join('\n')
-
-const indiceAlfabetico = (comandos, p) => {
+export const porInicial = (comandos, p) => {
   const grupos = new Map()
   for (const c of comandos) {
-    const letra = c.names[0][0].toLowerCase()
+    const letra = c.names[0][0].toUpperCase()
     grupos.set(letra, [...(grupos.get(letra) || []), `${p}${c.names[0]}`])
   }
-  return [...grupos].map(([letra, nombres]) => fila(` ${letra} › ${nombres.join(' · ')}`)).join('\n')
+  return [...grupos].map(([letra, nombres]) => `┊ ◈ ${letra} — ${nombres.join('  ·  ')}`).join('\n')
 }
 
-export const pie = () => fila(`──[ ❄ ${(cfg?.nombre || 'Zyrix Bot').toUpperCase()} ]──`)
+export const cabeza = (cat) =>
+  [
+    `『 ${cat.emoji} ${cat.titulo} 』`,
+    `影 ${cat.resumen.replace(/\s[yʏ]\s/, ' 々 ')}`,
+    `⌗ ${chica(plural(cat.comandos.length, 'comando'))}`
+  ].join('\n')
 
-const ANCHO_FILA = 29
-
-const fila = (texto) => `\`${texto}\``
-
-const celda = (texto, largo) => {
-  const plano = String(texto ?? '')
-  return (plano.length > largo ? corto(plano, largo) : plano).padEnd(largo)
-}
-
-const centro = (texto, largo) => {
-  const plano = String(texto ?? '')
-  if (plano.length > largo) return corto(plano, largo)
-  const margen = Math.floor((largo - plano.length) / 2)
-  return ' '.repeat(margen) + plano + ' '.repeat(largo - plano.length - margen)
-}
-
-const filaDatos = (clave, valor) => fila(`│ ${celda(clave, 8)} › ${celda(valor, 14)} │`)
+export const pie = () => `  影 ${fuenteTitulo((cfg?.nombre || 'Zyrix Bot').toUpperCase())} 影`
 
 export const principal = ({ usuario, nombre, comandos, prefijos, activo, dueno }) =>
   [
-    fila(`┌─[ ❄ ${centro(String(nombre ?? '').toUpperCase(), 20)} ]┐`),
-    filaDatos('usuario', usuario),
-    filaDatos('prefijo', prefijos[0]),
-    filaDatos('activo', activo),
-    filaDatos('comandos', String(comandos)),
-    ...(dueno ? [filaDatos('creador', dueno)] : []),
-    fila(`└${'─'.repeat(ANCHO_FILA - 2)}┘`),
-    fila('  ▾ elegí una categoría')
+    '╭✧━━━━━━━━━━✧╮',
+    `｢ ❄ ${negrita(fuenteTitulo(nombre))} ❄ ｣`,
+    '╰✧━━━━━━━━━━✧╯',
+    `> 👋 ${negrita(`Hola, ${usuario}`)}`,
+    '',
+    `⋆｡ﾟ ── ${fuenteTitulo('Estadísticas')} ── ﾟ｡`,
+    ...(dueno ? [`» 👑 ${negrita(chica('creador'))}: ${dueno}`] : []),
+    `» ⚙️ ${negrita(chica('prefijo'))}: [ ${prefijos[0]} ]`,
+    `» ⏱️ ${negrita(chica('activo'))}: ${activo}`,
+    `» 📦 ${negrita(chica('comandos'))}: ${comandos}`,
+    '',
+    `✧ ${cursiva('elegí una categoría tocando el botón 👇')} ✧`
   ].join('\n')
 export const directorio = ({ comandos, categorias, p }) =>
   [
@@ -73,14 +55,15 @@ export const directorio = ({ comandos, categorias, p }) =>
     `─ ✧ ─\n${cursiva(`${chica('buscá con')} ${p}buscar <palabra>  ·  ${chica('detalle:')} ${p}menu <comando>`)}`
   ].join('\n\n')
 
-export const listaCategoria = ({ cat, p }) =>
-  [
-    indiceAlfabetico(cat.comandos, p),
-    fila(`  ▾ ${cat.ayuda ? cat.ayuda(p) : `${p}menu <comando> · ${chica('más detalles')}`}`)
-  ].join('\n\n')
+export const listaCategoria = ({ cat, p, largo = 52 }) => {
+  const lista = cat.indice
+    ? porInicial(cat.comandos, p)
+    : cat.comandos.map((c) => lineaSub(c, p, largo)).join('\n')
+  return [lista, `⌁ ${cat.ayuda && cat.indice ? cat.ayuda(p) : `${p}menu <comando> — ${chica('más detalles')}`}`].join('\n\n')
+}
 
-export const paginaCategoria = ({ cat, p }) =>
-  [cajaCategoria(cat), listaCategoria({ cat, p }), pie()].join('\n\n')
+export const paginaCategoria = ({ cat, p, largo = 52 }) =>
+  [cabeza(cat), listaCategoria({ cat, p, largo }), pie()].join('\n\n')
 
 export const detalle = ({ entrada, p, espera }) => {
   const categoria = infoCat(entrada.category || 'otros')
