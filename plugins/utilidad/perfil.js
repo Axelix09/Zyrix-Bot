@@ -32,7 +32,7 @@ export default {
     if (plata) lineas.push(`💰 Monedas: ${dinero(plata)}`)
     if (bot.config.duenos.includes(num)) lineas.push('👑 Dueño del bot')
     const texto = tarjeta('Perfil', lineas)
-    if (url === FOTO_DEFECTO) return m.reply(`${texto}\n\n> sin foto de perfil`)
-    await bot.sock.sendImage(m.chat, { url }, { caption: texto, quoted: m.event }).catch(() => m.reply(texto))
+    const caption = url === FOTO_DEFECTO ? `${texto}\n\n> sin foto de perfil, va la clásica` : texto
+    await bot.sock.sendImage(m.chat, { url }, { caption, quoted: m.event }).catch(() => m.reply(texto))
   }
 }

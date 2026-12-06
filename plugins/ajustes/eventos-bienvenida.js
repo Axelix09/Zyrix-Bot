@@ -1,7 +1,7 @@
 // Zyrix Bot © Axelix09
 import { grupo } from '../../src/settings.js'
 import { arroba } from '../../src/ui.js'
-import { esBot, usuario, fotoPerfil, FOTO_DEFECTO } from '../../src/util.js'
+import { esBot, usuario, fotoPerfil } from '../../src/util.js'
 import { sock, cfg } from '../../src/contexto.js'
 
 const esBloqueadoAlEntrar = (a, p) => {
@@ -42,7 +42,6 @@ const alCambiar = async ({ id, action, participants, participantsInfo }) => {
     .replaceAll('{usuario}', elegibles.map(arroba).join(', '))
     .replaceAll('{grupo}', meta?.subject || 'el grupo')
     .replaceAll('{total}', String(meta?.participants?.length ?? '?'))
-  if (foto === FOTO_DEFECTO) return sock.sendText(id, texto, { mentions: elegibles }).catch(() => {})
   await sock.sendImage(id, { url: foto }, { caption: texto, mentions: elegibles }).catch(async () => {
     await sock.sendText(id, texto, { mentions: elegibles }).catch(() => {})
   })
