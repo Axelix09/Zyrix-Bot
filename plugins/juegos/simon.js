@@ -23,6 +23,7 @@ const PREMIO = 150
 
 export default {
   nombres: ['simon', 'simondice'],
+  reaccion: '🧠',
   soloGrupo: true,
   descripcion: 'simón dice con reacciones: reaccioná con el emoji de cada ronda o quedás afuera',
   uso: 'simon',

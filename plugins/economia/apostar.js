@@ -5,6 +5,7 @@ import { CAT, apuesta, titulo, pista, lineaMercado } from './_economia.js'
 
 export default {
   nombres: ['apostar', 'bet'],
+  reaccion: '🎲',
   ...CAT,
   descripcion: 'doble o nada (45% de ganar)',
   uso: 'apostar 100|todo',

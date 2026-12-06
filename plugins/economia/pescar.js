@@ -9,6 +9,7 @@ const SUELTA = ['escudo', 'boost', 'vip']
 
 export default {
   nombres: ['pescar', 'fish'],
+  reaccion: '🎣',
   ...CAT,
   descripcion: 'pescá cada 30 minutos (a veces el cofre trae un ítem)',
   ejecutar: (m) => {

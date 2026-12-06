@@ -6,6 +6,7 @@ import { OWNER } from './_avanzado.js'
 
 export default {
   nombres: ['difundir', 'bc'],
+  reaccion: '📣',
   ...OWNER,
   descripcion: 'envía un aviso a todos los grupos',
   uso: 'difundir texto',

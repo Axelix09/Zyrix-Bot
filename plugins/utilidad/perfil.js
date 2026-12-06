@@ -7,6 +7,7 @@ import { bot } from '../../src/contexto.js'
 
 export default {
   nombres: ['perfil'],
+  reaccion: '👤',
   descripcion: 'datos y foto de un usuario',
   uso: 'perfil [@user]',
   categoria: 'utilidad',

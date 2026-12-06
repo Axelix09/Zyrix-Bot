@@ -23,6 +23,7 @@ let barrido
 
 export default {
   nombres: ['mercado', 'market'],
+  reaccion: '📈',
   ...CAT,
   descripcion: 'estado del mercado de apuestas',
   preparar: () => {

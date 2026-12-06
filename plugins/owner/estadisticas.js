@@ -9,6 +9,7 @@ import { OWNER } from './_sistema.js'
 
 export default {
   nombres: ['estadisticas', 'stats'],
+  reaccion: '📊',
   ...OWNER,
   descripcion: 'uso y estado general del bot',
   ejecutar: async (m) => {

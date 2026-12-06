@@ -8,6 +8,7 @@ const POR_PAGINA = 20
 
 export default {
   nombres: ['grupos'],
+  reaccion: '👥',
   ...OWNER,
   descripcion: 'lista numerada de los grupos del bot',
   uso: 'grupos [página]',

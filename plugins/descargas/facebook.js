@@ -7,6 +7,7 @@ const P = PLATAFORMAS.facebook
 
 export default {
   nombres: ['facebook', 'fb', 'fbdl'],
+  reaccion: '📘',
   categoria: 'descargas',
   descripcion: 'bajá un video de Facebook',
   uso: 'facebook <enlace> [audio]',

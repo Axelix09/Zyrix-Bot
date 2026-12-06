@@ -30,6 +30,7 @@ const elegida = (m, numero) => {
 
 export default {
   nombres: ['deezer', 'dz'],
+  reaccion: '🎧',
   categoria: 'descargas',
   descripcion: 'buscá una canción en Deezer y bajá su audio (30 s)',
   uso: 'deezer <canción|número>',

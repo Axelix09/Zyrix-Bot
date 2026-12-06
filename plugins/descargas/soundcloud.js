@@ -7,6 +7,7 @@ const P = PLATAFORMAS.soundcloud
 
 export default {
   nombres: ['soundcloud', 'sc'],
+  reaccion: '🎧',
   categoria: 'descargas',
   descripcion: 'bajá el audio de una canción de SoundCloud',
   uso: 'soundcloud <enlace>',

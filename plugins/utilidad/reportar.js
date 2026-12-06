@@ -28,6 +28,7 @@ const adjuntoDe = async (m) => {
 
 export default {
   nombres: ['reportar', 'sugerir', 'informar'],
+  reaccion: '📨',
   ...CAT,
   descripcion: 'manda un reporte de error o una sugerencia al dueño, con captura si querés',
   uso: 'reportar texto · o respondé a una imagen con el comando',

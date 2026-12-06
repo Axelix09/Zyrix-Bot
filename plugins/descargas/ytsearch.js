@@ -32,6 +32,7 @@ const linea = (v, i) =>
 
 export default {
   nombres: ['ytsearch', 'ytbuscar', 'yts'],
+  reaccion: '🔍',
   categoria: 'descargas',
   descripcion: 'buscá videos en YouTube y bajá el que quieras como audio',
   uso: 'ytsearch <canción|número>',

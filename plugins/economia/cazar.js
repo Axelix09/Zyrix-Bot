@@ -7,6 +7,7 @@ const PRESAS = ['una liebre', 'un pato', 'una perdiz', 'un conejo', 'una vizcach
 
 export default {
   nombres: ['cazar', 'hunt'],
+  reaccion: '🏹',
   ...CAT,
   descripcion: 'salí de caza cada 45 minutos (la presa grande paga más)',
   ejecutar: (m) => {

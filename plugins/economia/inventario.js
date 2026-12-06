@@ -5,6 +5,7 @@ import { CAT, yo, titulo } from './_economia.js'
 
 export default {
   nombres: ['inventario', 'items', 'inv'],
+  reaccion: '🎒',
   ...CAT,
   descripcion: 'tus ítems y mejoras activas',
   ejecutar: (m) => {
