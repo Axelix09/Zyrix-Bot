@@ -77,16 +77,24 @@ export const humanos = (sock, meta) => meta.participants.filter((p) => !esBot(so
 
 export const FOTO_DEFECTO = 'https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png'
 
+const cacheFotos = new Map()
+const TOPE_CONSULTA = 6000
+
+export const conTope = (promesa, ms = TOPE_CONSULTA) => Promise.race([promesa.catch(() => null), dormir(ms)])
+
 export const fotoPerfil = async (sock, jid, candidatos = []) => {
   const objetivos = [...new Set([jid, ...candidatos].filter(Boolean))]
-  for (const objetivo of objetivos) {
-    for (const tipo of ['image', 'preview']) {
-      const url = await sock.profilePictureUrl(objetivo, tipo).catch(() => null)
-      if (url) return url
-    }
-  }
-  return FOTO_DEFECTO
+  if (!objetivos.length) return FOTO_DEFECTO
+  const guardada = cacheFotos.get(objetivos[0])
+  if (guardada && Date.now() < guardada.hasta) return guardada.url
+  const intentos = objetivos.flatMap((objetivo) => ['image', 'preview'].map((tipo) => conTope(sock.profilePictureUrl(objetivo, tipo))))
+  const url = (await Promise.all(intentos)).find(Boolean) || FOTO_DEFECTO
+  if (cacheFotos.size > 500) cacheFotos.clear()
+  cacheFotos.set(objetivos[0], { url, hasta: Date.now() + (url === FOTO_DEFECTO ? 60000 : 600000) })
+  return url
 }
+
+export const vaciarFotos = () => cacheFotos.clear()
 
 export const tiempo = (texto) => {
   const f = /^(\d+)(s|m|h|d)$/i.exec(String(texto || '').trim())

@@ -3,7 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   azar, mezclar, entero, dormir, pedirJson, objetivo, usuario, identidad, mismo,
-  cantidad, normalizar, fotoPerfil, FOTO_DEFECTO, tiempo, hoyLocal
+  cantidad, normalizar, fotoPerfil, vaciarFotos, FOTO_DEFECTO, tiempo, hoyLocal
 } from '../src/util.js'
 
 test('azar devuelve un elemento de la lista', () => {
@@ -133,8 +133,12 @@ test('tiempo convierte s, m, h y d', () => {
 })
 
 test('fotoPerfil cae en la imagen por defecto', async () => {
+  vaciarFotos()
   assert.equal(await fotoPerfil({ profilePictureUrl: async () => 'https://x.test/a.jpg' }, '1@s.whatsapp.net'), 'https://x.test/a.jpg')
+  vaciarFotos()
   assert.equal(await fotoPerfil({ profilePictureUrl: async () => null }, '1@s.whatsapp.net'), FOTO_DEFECTO)
+  assert.equal(await fotoPerfil({ profilePictureUrl: async () => 'https://x.test/nunca.jpg' }, '1@s.whatsapp.net'), FOTO_DEFECTO)
+  vaciarFotos()
   assert.equal(await fotoPerfil({ profilePictureUrl: async () => { throw new Error('404') } }, '1@s.whatsapp.net'), FOTO_DEFECTO)
 })
 

@@ -22,8 +22,19 @@ const candidatosDe = (jid, info) => {
   return [p?.jid, p?.id, p?.lid, p?.phoneNumber && `${p.phoneNumber}@s.whatsapp.net`].filter(Boolean)
 }
 
+const avisos = new Map()
+
 const alCambiar = async ({ id, action, participants, participantsInfo }) => {
   if (!['add', 'remove', 'leave'].includes(action)) return
+  const ahora = Date.now()
+  const clave = `${id}|${action === 'add' ? 'entra' : 'sale'}|${[...(participants || [])].sort().join(',')}`
+  if (ahora - (avisos.get(clave) || 0) < 30000) return
+  avisos.set(clave, ahora)
+  if (avisos.size > 200) {
+    for (const [k, t] of avisos) {
+      if (ahora - t > 120000) avisos.delete(k)
+    }
+  }
   const a = grupo(id)
   const activa = action === 'add' ? a.bienvenida : a.despedida ?? a.bienvenida
   if (!activa) return
