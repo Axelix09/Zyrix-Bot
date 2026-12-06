@@ -8,6 +8,7 @@ const SUELTA = ['escudo', 'boost', 'vip']
 
 export default {
   nombres: ['minar', 'mine'],
+  reaccion: '⛏️',
   ...CAT,
   descripcion: 'minar cada 20 minutos (cuidado con el derrumbe)',
   ejecutar: (m) => {

@@ -7,6 +7,7 @@ import { CAT, yo, titulo, ticket } from './_economia.js'
 
 export default {
   nombres: ['dar', 'transferir', 'pay'],
+  reaccion: '💸',
   ...CAT,
   descripcion: 'regala monedas',
   uso: 'dar @user 100',

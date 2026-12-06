@@ -12,6 +12,7 @@ const lineas = [
 
 export default {
   nombres: ['eventos', 'evento'],
+  reaccion: '🎊',
   ...CAT,
   descripcion: 'explica todos los eventos y sorpresas de la economía',
   ejecutar: (m) => {

@@ -118,6 +118,7 @@ const modoStrikes = async (m) => {
 
 export default {
   nombres: ['mayor', 'mayormenor'],
+  reaccion: '🔢',
   descripcion: 'mayor o menor: habitantes, superficie o densidad (con modo strikes en solitario)',
   uso: 'mayor [rondas] [poblacion|superficie|densidad] · mayor solo',
   categoria: 'juegos',

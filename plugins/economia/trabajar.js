@@ -7,6 +7,7 @@ const TRABAJOS = ['programaste una app', 'repartiste pizzas', 'paseaste perros',
 
 export default {
   nombres: ['trabajar', 'work'],
+  reaccion: '💼',
   ...CAT,
   descripcion: 'trabajá una vez por hora',
   ejecutar: (m) => {

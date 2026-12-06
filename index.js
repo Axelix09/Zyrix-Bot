@@ -82,6 +82,22 @@ await start({
     sock.on('message', handlerConContexto)
     bot.handler = handlerConContexto
 
+    const reaccionesComando = new Map()
+    const comandoOriginal = bot.command.bind(bot)
+    bot.command = (...argumentos) => {
+      const def = argumentos[0] && typeof argumentos[0] === 'object' && !Array.isArray(argumentos[0]) ? argumentos[0] : argumentos[2]
+      const nombres = def?.nombres || def?.names || def?.command || def?.name
+      if (nombres) {
+        const emoji = def.reaccion ? String(def.reaccion) : null
+        for (const nombre of [].concat(nombres)) {
+          const clave = String(nombre).toLowerCase()
+          if (emoji) reaccionesComando.set(clave, emoji)
+          else reaccionesComando.delete(clave)
+        }
+      }
+      return comandoOriginal(...argumentos)
+    }
+
     instalarInteractivo(bot)
     instalarControl(bot)
 
@@ -98,8 +114,8 @@ await start({
     }
 
     bot.on('command', ({ m, command }) => {
-      m.react('✅').catch(() => {})
       const nombre = command?.names?.[0] || m.command || '?'
+      m.react(reaccionesComando.get(String(nombre).toLowerCase()) || '✅').catch(() => {})
       const usuario = m.pushName || m.number || m.sender
       if (m.isGroup) {
         nombreGrupo(m.chat).then((grupo) => cmd({

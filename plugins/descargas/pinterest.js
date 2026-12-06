@@ -14,6 +14,7 @@ const MAX_BUSQUEDA = 4
 
 export default {
   nombres: ['pinterest', 'pin'],
+  reaccion: '📌',
   categoria: 'descargas',
   descripcion: 'bajá un pin o buscá imágenes en Pinterest',
   uso: 'pinterest <enlace|búsqueda>',

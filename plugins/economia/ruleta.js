@@ -11,6 +11,7 @@ const historial = new Map()
 
 export default {
   nombres: ['ruleta', 'roulette'],
+  reaccion: '🎡',
   ...CAT,
   descripcion: 'ruleta de casino',
   uso: 'ruleta 100 rojo|negro|verde',

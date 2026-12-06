@@ -7,6 +7,7 @@ import { CAT, titulo, pista } from './_economia.js'
 
 export default {
   nombres: ['ranking', 'topricos'],
+  reaccion: '🏆',
   ...CAT,
   descripcion: 'top 10 de monedas (del grupo si estás en uno)',
   ejecutar: async (m) => {

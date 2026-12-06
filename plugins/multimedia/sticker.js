@@ -5,6 +5,7 @@ import { ffmpeg, esVideo, esImagen, conArchivo, adjunto } from './_multimedia.js
 
 export default {
   nombres: ['sticker', 'stiker', 's'],
+  reaccion: '🖼️',
   descripcion: 'crea un sticker WebP desde una imagen o video (máx. 12 s)',
   uso: 'sticker (adjuntá o respondé una imagen/video)',
   categoria: 'multimedia',

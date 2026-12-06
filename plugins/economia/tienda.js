@@ -7,6 +7,7 @@ const CLAVES = Object.keys(ITEMS)
 
 export default {
   nombres: ['tienda', 'shop'],
+  reaccion: '🏪',
   ...CAT,
   descripcion: 'tienda de ítems de la economía',
   uso: 'tienda | tienda comprar escudo|boost|vip',

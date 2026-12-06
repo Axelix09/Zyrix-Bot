@@ -18,6 +18,7 @@ const jugando = new Set()
 
 export default {
   nombres: ['trivia'],
+  reaccion: '❓',
   descripcion: 'preguntas de cultura general (por categoría y en rondas)',
   uso: 'trivia [rondas] [ciencia|geografia|historia|deportes|cultura|tecnologia|curiosidades]',
   categoria: 'diversion',

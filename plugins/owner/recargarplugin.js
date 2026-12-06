@@ -3,6 +3,7 @@ import { PLUGINS, resolverPlugin, listaRutas, cargar } from './_plugins.js'
 
 export default {
   nombres: ['recargarplugin', 'reloadplugin', 'recargar'],
+  reaccion: '🔄',
   ...PLUGINS,
   descripcion: 'recarga un plugin, una categoría o todos desde el disco',
   uso: 'recargarplugin <comando|categoría|todo>',

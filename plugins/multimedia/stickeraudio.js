@@ -29,6 +29,7 @@ const bajar = async (ctx) => {
 
 export default {
   nombres: ['stickeraudio', 'stickersonido', 'sa'],
+  reaccion: '🎵',
   descripcion: 'convierte un video con sonido en sticker sonoro, o une un sticker/imagen con un audio',
   uso: 'sa Pack | Autor (video con sonido, o sticker/imagen con un audio citado)',
   categoria: 'multimedia',

@@ -7,6 +7,7 @@ const P = PLATAFORMAS.instagram
 
 export default {
   nombres: ['igperfil', 'igstalk'],
+  reaccion: '📸',
   categoria: 'descargas',
   descripcion: 'datos públicos de un perfil de Instagram',
   uso: 'igperfil <usuario>',

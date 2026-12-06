@@ -6,6 +6,7 @@ import { CAT, yo, libro, titulo, pista, num, signo, enfriamiento, diaHoy, ayerDe
 
 export default {
   nombres: ['diario', 'daily'],
+  reaccion: '🎁',
   ...CAT,
   descripcion: 'premio diario con racha (se renueva a medianoche)',
   ejecutar: (m) => {
