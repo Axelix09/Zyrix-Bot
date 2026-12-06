@@ -1,6 +1,6 @@
 // Zyrix Bot © Axelix09
 import { actividad } from '../../src/actividad.js'
-import { iniciarMercado, eventoMercado } from '../../src/mercado.js'
+import { iniciarMercado, eventoMercado, ultimoFinMercado } from '../../src/mercado.js'
 import { sock } from '../../src/contexto.js'
 import { chica, negrita, cursiva, duracion, fuenteTitulo } from '../../src/ui.js'
 import { CAT, titulo } from './_economia.js'
@@ -8,7 +8,8 @@ import { CAT, titulo } from './_economia.js'
 const noop = () => {}
 const RECIENTE = 1800000
 const CHEQUEO = 300000
-const PROBABILIDAD = 0.12
+const PROBABILIDAD = 0.03
+const PAUSA = 3600000
 
 const anuncio = (ev) =>
   [
@@ -30,11 +31,15 @@ export default {
     if (!sock.zyrixPrincipal) return
     barrido = setInterval(async () => {
       if (eventoMercado()) return
+      const ahora = Date.now()
+      if (ahora - ultimoFinMercado() < PAUSA) return
       if (Math.random() >= PROBABILIDAD) return
       const ev = iniciarMercado()
-      const ahora = Date.now()
       const chats = Object.entries(actividad.datos)
-        .filter(([, d]) => Object.values(d.u || {}).some((fila) => ahora - fila[1] < RECIENTE))
+        .filter(([chat, d]) => {
+          const activos = Object.values(d.u || {}).filter((fila) => ahora - fila[1] < RECIENTE).length
+          return activos >= (chat.endsWith('@g.us') ? 2 : 1)
+        })
         .map(([chat]) => chat)
       for (const chat of chats) await sock.sendText(chat, anuncio(ev)).catch(noop)
     }, CHEQUEO)
