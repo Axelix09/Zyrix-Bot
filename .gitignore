@@ -3,5 +3,6 @@ database/*.tmp
 database/*.corrupto-*
 data/*.migrado
 session/
+sesiones/
 node_modules/
 session-subbots/
