@@ -31,7 +31,7 @@ const linea = (v, i) =>
   `${i + 1}. ${v.title}\n> 👤 ${v.author} · ⏱ ${v.duration}${v.views ? ` · 👁 ${v.views}` : ''}`
 
 export default {
-  nombres: ['ytsearch', 'ytbuscar'],
+  nombres: ['ytsearch', 'ytbuscar', 'yts'],
   categoria: 'descargas',
   descripcion: 'buscá videos en YouTube y bajá el que quieras como audio',
   uso: 'ytsearch <canción|número>',

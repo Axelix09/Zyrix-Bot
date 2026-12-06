@@ -4,7 +4,7 @@ import { lux } from '../../src/scrapers/_lux.js'
 import { extraerUrl } from '../descargas/_descarga.js'
 
 export default {
-  nombres: ['acortar', 'shorturl'],
+  nombres: ['acortar', 'shorturl', 'short'],
   categoria: 'utilidad',
   descripcion: 'acortá un enlace largo',
   uso: 'acortar <enlace>',

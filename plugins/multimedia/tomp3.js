@@ -4,7 +4,7 @@ import { sock } from '../../src/contexto.js'
 import { ffmpeg, esVideo, esAudio, conArchivo, adjunto } from './_multimedia.js'
 
 export default {
-  nombres: ['tomp3', 'mp3'],
+  nombres: ['tomp3', 'mp3', 'audio'],
   descripcion: 'extrae o convierte el audio de un video a MP3 (máx. 20 s)',
   uso: 'tomp3 (adjuntá o respondé un video/audio)',
   categoria: 'multimedia',
