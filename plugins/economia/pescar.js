@@ -19,7 +19,10 @@ export default {
     const faltan = espera(id, 'pesca', descanso)
     if (faltan) return m.reply(enfriamiento('🎣', 'PESCA', faltan, descanso, 'Los peces están dormidos.'))
     const suerte = Math.random()
-    if (suerte < 0.2) return m.reply(hallazgo({ icono: '🎣', oficio: 'PESCA', escena: 'Esperaste un buen rato y no picó nada...', rareza: 'vacio', total: saldo(id) }))
+    if (suerte < 0.2) {
+      const escena = Math.random() < 0.5 ? 'Esperaste un buen rato y no picó nada...' : 'Picó uno enorme, pero se escapó al sacarlo del agua.'
+      return m.reply(hallazgo({ icono: '🎣', oficio: 'PESCA', escena, rareza: 'vacio', total: saldo(id) }))
+    }
     if (suerte < 0.92) {
       const paga = pagaDe(id, entero(40, 120))
       const total = sumar(id, paga)
