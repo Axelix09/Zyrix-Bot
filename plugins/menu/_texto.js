@@ -33,20 +33,34 @@ export const cabeza = (cat) =>
 
 export const pie = () => `  影 ${fuenteTitulo((cfg?.nombre || 'Zyrix Bot').toUpperCase())} 影`
 
+const ANCHO_FILA = 29
+
+const fila = (texto) => `\`${texto}\``
+
+const celda = (texto, largo) => {
+  const plano = String(texto ?? '')
+  return (plano.length > largo ? corto(plano, largo) : plano).padEnd(largo)
+}
+
+const centro = (texto, largo) => {
+  const plano = String(texto ?? '')
+  if (plano.length > largo) return corto(plano, largo)
+  const margen = Math.floor((largo - plano.length) / 2)
+  return ' '.repeat(margen) + plano + ' '.repeat(largo - plano.length - margen)
+}
+
+const filaDatos = (clave, valor) => fila(`│ ${celda(clave, 8)} › ${celda(valor, 14)} │`)
+
 export const principal = ({ usuario, nombre, comandos, prefijos, activo, dueno }) =>
   [
-    '╭✧━━━━━━━━━━✧╮',
-    `｢ ❄ ${negrita(fuenteTitulo(nombre))} ❄ ｣`,
-    '╰✧━━━━━━━━━━✧╯',
-    `> 👋 ${negrita(`Hola, ${usuario}`)}`,
-    '',
-    `⋆｡ﾟ ── ${fuenteTitulo('Estadísticas')} ── ﾟ｡`,
-    ...(dueno ? [`» 👑 ${negrita(chica('creador'))}: ${dueno}`] : []),
-    `» ⚙️ ${negrita(chica('prefijo'))}: [ ${prefijos[0]} ]`,
-    `» ⏱️ ${negrita(chica('activo'))}: ${activo}`,
-    `» 📦 ${negrita(chica('comandos'))}: ${comandos}`,
-    '',
-    `✧ ${cursiva('elegí una categoría tocando el botón 👇')} ✧`
+    fila(`┌─[ ❄ ${centro(String(nombre ?? '').toUpperCase(), 20)} ]┐`),
+    filaDatos('usuario', usuario),
+    filaDatos('prefijo', prefijos[0]),
+    filaDatos('activo', activo),
+    filaDatos('comandos', String(comandos)),
+    ...(dueno ? [filaDatos('creador', dueno)] : []),
+    fila(`└${'─'.repeat(ANCHO_FILA - 2)}┘`),
+    fila('  ▾ elegí una categoría')
   ].join('\n')
 export const directorio = ({ comandos, categorias, p }) =>
   [
