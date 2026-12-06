@@ -1,7 +1,7 @@
 // Zyrix Bot © Axelix09
 import { grupo } from '../../src/settings.js'
 import { arroba } from '../../src/ui.js'
-import { esBot, usuario, fotoPerfil } from '../../src/util.js'
+import { esBot, usuario, fotoPerfil, FOTO_DEFECTO } from '../../src/util.js'
 import { sock, cfg } from '../../src/contexto.js'
 
 const esBloqueadoAlEntrar = (a, p) => {
@@ -17,6 +17,11 @@ const esBloqueadoAlEntrar = (a, p) => {
   return false
 }
 
+const candidatosDe = (jid, info) => {
+  const p = info?.find((x) => x.id === jid || x.jid === jid || x.lid === jid)
+  return [p?.jid, p?.id, p?.lid, p?.phoneNumber && `${p.phoneNumber}@s.whatsapp.net`].filter(Boolean)
+}
+
 const alCambiar = async ({ id, action, participants, participantsInfo }) => {
   if (!['add', 'remove', 'leave'].includes(action)) return
   const a = grupo(id)
@@ -28,13 +33,16 @@ const alCambiar = async ({ id, action, participants, participantsInfo }) => {
     elegibles = elegibles.filter((jid) => !bloqueados.has(jid))
   }
   if (!elegibles.length) return
-  const meta = await sock.groupMetadata(id).catch(() => null)
   const plantilla = action === 'add' ? a.textoBienvenida || cfg.bienvenida : a.textoDespedida || cfg.despedida
+  const [meta, foto] = await Promise.all([
+    sock.groupMetadata(id).catch(() => null),
+    fotoPerfil(sock, elegibles[0], candidatosDe(elegibles[0], participantsInfo))
+  ])
   const texto = plantilla
     .replaceAll('{usuario}', elegibles.map(arroba).join(', '))
     .replaceAll('{grupo}', meta?.subject || 'el grupo')
     .replaceAll('{total}', String(meta?.participants?.length ?? '?'))
-  const foto = await fotoPerfil(sock, elegibles[0])
+  if (foto === FOTO_DEFECTO) return sock.sendText(id, texto, { mentions: elegibles }).catch(() => {})
   await sock.sendImage(id, { url: foto }, { caption: texto, mentions: elegibles }).catch(async () => {
     await sock.sendText(id, texto, { mentions: elegibles }).catch(() => {})
   })
