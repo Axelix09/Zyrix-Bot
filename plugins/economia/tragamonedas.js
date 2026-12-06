@@ -1,7 +1,8 @@
 // Zyrix Bot © Axelix09
 import { dinero, sumar } from '../../src/economia.js'
+import { multiplicadorApuestas } from '../../src/mercado.js'
 import { azar } from '../../src/util.js'
-import { CAT, apuesta, titulo } from './_economia.js'
+import { CAT, apuesta, titulo, lineaMercado } from './_economia.js'
 
 const FIGURAS = ['🍒', '🍋', '🍇', '🔔', '⭐', '💎']
 
@@ -17,7 +18,8 @@ export default {
     const rodillos = [azar(FIGURAS), azar(FIGURAS), azar(FIGURAS)]
     const iguales = new Set(rodillos).size
     const mult = iguales === 1 ? (rodillos[0] === '💎' ? 15 : 8) : iguales === 2 ? 1.5 : 0
-    const ganancia = Math.floor(a.n * mult) - a.n
+    const premio = Math.floor(a.n * mult * multiplicadorApuestas())
+    const ganancia = premio - a.n
     const total = sumar(a.id, ganancia)
     const veces = String(mult).replace('.', ',')
     const cierre = mult === 15
@@ -31,7 +33,8 @@ export default {
       titulo('🎰', 'TRAGAMONEDAS', `apuesta ${dinero(a.n)}`),
       `▶  ${rodillos.join(' ｜ ')}  ◀`,
       cierre,
-      `💼 Saldo ▸ ${dinero(total)}`
-    ].join('\n'))
+      `💼 Saldo ▸ ${dinero(total)}`,
+      lineaMercado()
+    ].filter(Boolean).join('\n'))
   }
 }

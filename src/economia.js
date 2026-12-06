@@ -133,6 +133,78 @@ export const ranking = (n = 10) =>
     .sort((a, b) => b[1].total - a[1].total)
     .slice(0, n)
 
+export const ITEMS = {
+  escudo: { icono: '🛡️', nombre: 'Escudo de racha', precio: 600, detalle: 'protege tu racha del diario una vez (máximo 3)' },
+  boost: { icono: '⚡', nombre: 'Boost x2', precio: 800, detalle: 'ingresos dobles por 24 horas' },
+  vip: { icono: '🎫', nombre: 'Pase VIP', precio: 1500, detalle: 'enfriamientos a la mitad por 24 horas' }
+}
+
+const DURACION_ITEM = 86400000
+
+export const regalarItem = (id, clave) => {
+  const item = ITEMS[clave]
+  if (!item) return null
+  const f = ficha(id)
+  if (clave === 'escudo') {
+    const previos = f.items || {}
+    if ((previos.escudo || 0) >= 3) return null
+    f.items = { ...previos, escudo: (previos.escudo || 0) + 1 }
+  } else {
+    const claveHasta = clave === 'boost' ? 'boostHasta' : 'vipHasta'
+    const ahora = Date.now()
+    f[claveHasta] = Math.max(ahora, f[claveHasta] || 0) + DURACION_ITEM
+  }
+  almacen.marcar()
+  return item
+}
+
+export const comprarItem = (id, clave) => {
+  const item = ITEMS[clave]
+  if (!item) return null
+  if (clave === 'escudo' && (ficha(id).items?.escudo || 0) >= 3) return null
+  if (!cobrar(id, item.precio)) return null
+  return regalarItem(id, clave)
+}
+
+export const escudos = (id) => ficha(id).items?.escudo || 0
+
+export const consumirEscudo = (id) => {
+  const f = ficha(id)
+  if (!(f.items?.escudo > 0)) return false
+  f.items = { ...f.items, escudo: f.items.escudo - 1 }
+  almacen.marcar()
+  return true
+}
+
+export const boostResto = (id) => {
+  const hasta = ficha(id).boostHasta || 0
+  return hasta > Date.now() ? hasta - Date.now() : 0
+}
+
+export const vipResto = (id) => {
+  const hasta = ficha(id).vipHasta || 0
+  return hasta > Date.now() ? hasta - Date.now() : 0
+}
+
+export const pagaDe = (id, monto) => (boostResto(id) ? Math.max(1, Math.floor(monto * 2)) : monto)
+
+export const enfriamientoDe = (id, ms) => (vipResto(id) ? Math.max(1000, Math.floor(ms / 2)) : ms)
+
+export const encarcelar = (id, ms, motivo) => {
+  const f = ficha(id)
+  f.carcel = Date.now() + ms
+  f.carcelMotivo = motivo || ''
+  almacen.marcar()
+}
+
+export const carcelResto = (id) => {
+  const f = datos[id]
+  if (!f?.carcel || f.carcel <= Date.now()) return 0
+  return f.carcel - Date.now()
+}
+
+export const motivoCarcel = (id) => datos[id]?.carcelMotivo || ''
+
 export const espera = (id, clave, ms) => {
   const f = ficha(id)
   const faltan = (f[clave] || 0) + ms - Date.now()
