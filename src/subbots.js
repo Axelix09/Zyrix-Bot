@@ -13,7 +13,8 @@ import { registrar, desregistrar, digitos } from './subbot-registry.js'
 import { debeIgnorar, invalidarPolitica } from './subbot-policy.js'
 import { ok, aviso, error as consolaError } from './consola.js'
 
-const CARPETA = path.resolve('session-subbots')
+const CARPETA = path.resolve('sesiones', 'subbots')
+const CARPETA_VIEJA = path.resolve('session-subbots')
 const MEMORIA_MINIMA_MB = 250
 const MOTIVOS_MUERTOS = new Set(['loggedOut', 'badSession', 'forbidden', 'multideviceMismatch', 'invalid-phone', 'auth-error'])
 const MENSAJES = {
@@ -30,6 +31,16 @@ const entradas = new Map()
 const espera = (ms) => new Promise((resuelve) => setTimeout(resuelve, ms))
 
 fs.mkdirSync(CARPETA, { recursive: true })
+
+if (fs.existsSync(CARPETA_VIEJA) && !fs.existsSync(path.join(CARPETA, 'state.json'))) {
+  try {
+    fs.renameSync(CARPETA_VIEJA, CARPETA)
+  } catch {
+    fs.cpSync(CARPETA_VIEJA, CARPETA, { recursive: true })
+    fs.rmSync(CARPETA_VIEJA, { recursive: true, force: true })
+  }
+  aviso('Sesiones de sub-bots migradas a sesiones/subbots')
+}
 
 const carpetaSesion = (numero) => path.join(CARPETA, numero)
 const archivoPausa = (numero) => path.join(carpetaSesion(numero), '.paused')

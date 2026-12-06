@@ -1,4 +1,6 @@
 // Zyrix Bot © Axelix09
+import fs from 'node:fs'
+import path from 'node:path'
 import { start, promptPhone } from '@axel-dev09/zyrix'
 import { createBot, vocabularioEs } from '@axel-dev09/zyrix/kit'
 import config from './src/config.js'
@@ -20,8 +22,20 @@ info('Iniciando Zyrix Bot...')
 
 if (!mongoActivo()) aviso('MongoDB no está configurado: los datos se guardan en JSON local')
 
+const sesionNueva = path.resolve('sesiones', 'main')
+if (fs.existsSync(path.resolve('session')) && !fs.existsSync(path.join(sesionNueva, 'state.json'))) {
+  fs.mkdirSync(path.dirname(sesionNueva), { recursive: true })
+  try {
+    fs.renameSync(path.resolve('session'), sesionNueva)
+  } catch {
+    fs.cpSync(path.resolve('session'), sesionNueva, { recursive: true })
+    fs.rmSync(path.resolve('session'), { recursive: true, force: true })
+  }
+  aviso('Sesión principal migrada a sesiones/main')
+}
+
 await start({
-  session: './session',
+  session: './sesiones/main',
   phoneNumber: config.numero || (() => promptPhone('Número (con código de país, sin +): ')),
   browser: ['Ubuntu', 'Chrome', '22.04.4'],
   autoReset: true,
