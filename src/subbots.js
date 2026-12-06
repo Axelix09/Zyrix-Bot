@@ -16,7 +16,6 @@ import { ok, aviso, error as consolaError } from './consola.js'
 const CARPETA = path.resolve('sesiones', 'subbots')
 const CARPETA_VIEJA = path.resolve('session-subbots')
 const MEMORIA_MINIMA_MB = 250
-// Tope duro de sub-bots simultáneos en este servidor.
 const MAX_SUBBOTS = 15
 const MOTIVOS_MUERTOS = new Set(['loggedOut', 'badSession', 'forbidden', 'multideviceMismatch', 'invalid-phone', 'auth-error'])
 const MENSAJES = {
@@ -174,8 +173,6 @@ const crearBotSubbot = (sock, numero, entrada) => {
     duenos: config.duenos,
     espera: config.cooldown,
     leerAuto: true,
-    // El sub-bot se maneja desde el mismo teléfono que lo vinculó: esos mensajes llegan como
-    // fromMe y la librería los descarta por defecto (ignoreSelf), así que nunca respondía.
     ignoreSelf: false,
     mensajes: MENSAJES
   })
@@ -200,7 +197,6 @@ const crearBotSubbot = (sock, numero, entrada) => {
   instalarControl(botSub)
   const carga = conContexto(botSub, sock, () => botSub.loadPlugins('./plugins', { watch: false, recursive: true }))
   carga.catch((e) => consolaError(`[subbots] +${numero} no cargó los plugins: ${e?.message || e}`))
-  // Un mensaje que llegue mientras cargan los plugins espera a que estén listos.
   botSub.use(async (_m, next) => {
     await carga.catch(() => {})
     return next()
