@@ -8,7 +8,7 @@ import config from './config.js'
 import { conContexto, envolverUi } from './contexto.js'
 import { instalar as instalarInteractivo } from './interactivo.js'
 import { instalar as instalarControl } from './control.js'
-import { ajustes, marcar, MAX_SUBBOTS } from './subbot-datos.js'
+import { ajustes, marcar } from './subbot-datos.js'
 import { registrar, desregistrar, digitos } from './subbot-registry.js'
 import { debeIgnorar, invalidarPolitica } from './subbot-policy.js'
 import { ok, aviso, error as consolaError } from './consola.js'
@@ -16,6 +16,8 @@ import { ok, aviso, error as consolaError } from './consola.js'
 const CARPETA = path.resolve('sesiones', 'subbots')
 const CARPETA_VIEJA = path.resolve('session-subbots')
 const MEMORIA_MINIMA_MB = 250
+// Tope duro de sub-bots simultáneos en este servidor.
+const MAX_SUBBOTS = 15
 const MOTIVOS_MUERTOS = new Set(['loggedOut', 'badSession', 'forbidden', 'multideviceMismatch', 'invalid-phone', 'auth-error'])
 const MENSAJES = {
   soloGrupo: '👨‍👩‍👧‍👦 Este comando es solo para grupos.',
@@ -64,7 +66,7 @@ export const estaActivo = (numero) => entradas.has(String(numero))
 export const listaActivos = () => [...entradas.keys()]
 export const totalActivos = () => entradas.size
 export const subbotsHabilitados = () => Boolean(ajustes.activado)
-export const limiteActivos = () => Math.min(MAX_SUBBOTS, Math.max(1, Number(ajustes.maximo) || MAX_SUBBOTS))
+export const limiteActivos = () => MAX_SUBBOTS
 export const duenoDe = (numero) => ajustes.sesiones?.[String(numero)]?.dueno || null
 export const codigoPendiente = (numero) => entradas.get(String(numero))?.codigo || null
 export const entradaDe = (numero) => entradas.get(String(numero)) || null
@@ -172,21 +174,13 @@ const crearBotSubbot = (sock, numero, entrada) => {
     duenos: config.duenos,
     espera: config.cooldown,
     leerAuto: true,
-    // El sub-bot se maneja desde el mismo teléfono que lo vinculó: esos mensajes llegan
-    // como fromMe y la librería los descarta por defecto (ignoreSelf). Sin esto, el dueño
-    // escribe un comando desde su número y el bot nunca lo ve.
+    // El sub-bot se maneja desde el mismo teléfono que lo vinculó: esos mensajes llegan como
+    // fromMe y la librería los descarta por defecto (ignoreSelf), así que nunca respondía.
     ignoreSelf: false,
     mensajes: MENSAJES
   })
   botSub.startedAt = Date.now()
   botSub.config = config
-  // Mientras cargan los plugins los mensajes no deben perderse ni tirar "comando inexistente".
-  let listos
-  const pluginsListos = new Promise((resuelve) => { listos = resuelve })
-  botSub.use(async (_m, next) => {
-    await pluginsListos
-    return next()
-  })
   envolverUi(sock)
   sock.isSubBot = true
   sock.subbotNumero = numero
@@ -204,9 +198,13 @@ const crearBotSubbot = (sock, numero, entrada) => {
   })
   instalarInteractivo(botSub)
   instalarControl(botSub)
-  conContexto(botSub, sock, () => botSub.loadPlugins('./plugins', { watch: false, recursive: true }))
-    .catch((e) => consolaError(`[subbots] +${numero} no cargó los plugins: ${e?.message || e}`))
-    .finally(() => listos())
+  const carga = conContexto(botSub, sock, () => botSub.loadPlugins('./plugins', { watch: false, recursive: true }))
+  carga.catch((e) => consolaError(`[subbots] +${numero} no cargó los plugins: ${e?.message || e}`))
+  // Un mensaje que llegue mientras cargan los plugins espera a que estén listos.
+  botSub.use(async (_m, next) => {
+    await carga.catch(() => {})
+    return next()
+  })
   return botSub
 }
 
