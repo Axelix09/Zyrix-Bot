@@ -4,6 +4,8 @@ import { digitos } from '../../src/subbot-registry.js'
 import { bot } from '../../src/contexto.js'
 import { SUB } from './_control.js'
 
+const espera = (ms) => new Promise((r) => setTimeout(r, ms))
+
 export default {
   nombres: ['serbot', 'jadibot', 'code'],
   descripcion: 'conectá tu número como sub-bot: te doy un código para vincular WhatsApp',
@@ -15,10 +17,13 @@ export default {
     if (m.sock.isSubBot) {
       return m.reply('⚠️ *SOLO BOT PRINCIPAL*\n\n> Este comando se usa en el bot principal.\n> Buscalo y pedí tu código allá.')
     }
+    const remitente = [m.sender, m.senderAlt]
+      .filter((x) => String(x || '').endsWith('@s.whatsapp.net'))
+      .map((x) => digitos(x))[0] || ''
     const pedido = digitos(m.args[0])
-    const numero = bot.isOwner(m) && pedido ? pedido : digitos(m.sender)
+    const numero = (bot.isOwner(m) || !remitente) && pedido ? pedido : remitente
     if (!/^\d{8,15}$/.test(numero)) {
-      return m.reply(`🤖 *SUB-BOT*\n\n> WhatsApp no me dejó leer tu número.\n> Mandame tu número con código de país: *${prefijo}serbot 5491112345678*`)
+      return m.reply(`🤖 *NÚMERO NO DETECTADO*\n\n> WhatsApp no me permitió leer tu número automáticamente.\n> Escribilo con código de país, sin + ni espacios:\n> *${prefijo}serbot 5491112345678*`)
     }
     if (!subbotsHabilitados()) return m.reply('🚫 *SUB-BOTS DESACTIVADOS*\n\n> El dueño desactivó el sistema de sub-bots globalmente.')
     if (m.isGroup) return m.reply('💬 *AL PRIVADO*\n\n> Pedime el código por mensaje privado para dártelo sin testigos.')
@@ -30,9 +35,10 @@ export default {
     const reconectando = tieneSesion(numero)
     const aviso = (texto) => m.reply(texto).catch(() => {})
     const entrada = iniciarSubBot(numero, {
-      dueno: digitos(m.sender),
+      dueno: remitente || pedido || numero,
       alCodigo: async (codigo) => {
         await aviso('🤖 *VINCULÁ TU NÚMERO*\n\n> ✦ *Paso 1:* Abrí WhatsApp > Dispositivos vinculados.\n> ✦ *Paso 2:* Tocá *Vincular con el número de teléfono*.\n> ✦ *Paso 3:* Escribí el código de abajo.\n\n> ⏳ El código vence en unos minutos.')
+        await espera(900)
         await aviso('`' + codigo + '`')
       },
       alAbrir: () => aviso(reconectando
