@@ -129,6 +129,7 @@ const expirar = async (entrada) => {
 const abrirEntrada = (entrada) => {
   limpiarTemporizador(entrada)
   entrada.codigo = null
+  acumular(entrada)
   entrada.inicio = Date.now()
   entrada.stats = { mensajes: 0, comandos: 0 }
   invalidarPolitica()
@@ -183,8 +184,8 @@ const crearBotSubbot = (sock, numero, entrada) => {
   sock.subbotNumero = numero
   const original = botSub.handler
   const envuelto = (m) => conContexto(botSub, sock, async () => {
-    if (await debeIgnorar(sock, m.chat)) return
     if (entrada.stats) entrada.stats.mensajes++
+    if (await debeIgnorar(sock, m.chat)) return
     await original(m)
   })
   sock.off('message', original)
@@ -192,6 +193,9 @@ const crearBotSubbot = (sock, numero, entrada) => {
   botSub.handler = envuelto
   botSub.on('command', () => {
     if (entrada.stats) entrada.stats.comandos++
+  })
+  botSub.on('command.error', ({ command }) => {
+    if (command && entrada.stats) entrada.stats.comandos++
   })
   instalarInteractivo(botSub)
   instalarControl(botSub)
