@@ -29,7 +29,7 @@ export default {
       ajustes.activado = true
       marcar()
       await arranqueAutomatico()
-      return m.reply(`✅ *SUB-BOTS ACTIVADOS*\n\n> El sistema quedó encendido con tope de *${limiteActivos()}* instancias.\n> Tus usuarios ya pueden usar *%bot on*.`)
+      return m.reply(`✅ *SUB-BOTS ACTIVADOS*\n\n> El sistema quedó encendido con tope de *${limiteActivos()}* instancias.\n> Tus usuarios ya pueden usar *%code*.`)
     }
 
     return m.reply(`⚙️ *SISTEMA DE SUB-BOTS*\n\n> Estado: *${subbotsHabilitados() ? 'activado' : 'desactivado'}*\n> Tope de instancias: *${limiteActivos()}*\n> Activos ahora: *${totalActivos()}*\n\n> *%subbots on* — encender todo\n> *%subbots off* — apagar todo y bloquear nuevos`)
