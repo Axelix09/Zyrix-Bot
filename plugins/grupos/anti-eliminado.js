@@ -1,6 +1,6 @@
 // Zyrix Bot © Axelix09
 import { grupo } from '../../src/settings.js'
-import { bot, sock } from '../../src/contexto.js'
+import { sock } from '../../src/contexto.js'
 import { arroba, chica, negrita } from '../../src/ui.js'
 import { usuario } from '../../src/util.js'
 import { recientes } from './_gestion.js'
@@ -43,26 +43,6 @@ export default {
         return
       }
       await sock.sendText(chat, `${aviso}_${chica('mensaje sin texto ni archivo')}_`, { mentions: [author] }).catch(() => {})
-    })
-    bot.use(async (m, next) => {
-      if (m.isGroup && m.viewOnce && m.hasMedia && !m.fromMe && grupo(m.chat).antiviewonce) {
-        try {
-          const buffer = await m.download()
-          if (buffer?.length) {
-            const caption = `👁️ ${arroba(m.sender)} ${chica('mandó esto de un solo visto')}`
-            const tipo = m.media?.type
-            const envio = tipo === 'video'
-              ? sock.sendVideo(m.chat, buffer, { caption, mentions: [m.sender] })
-              : tipo === 'sticker'
-                ? sock.sendSticker(m.chat, buffer)
-                : tipo === 'audio'
-                  ? sock.sendAudio(m.chat, buffer)
-                  : sock.sendImage(m.chat, buffer, { caption, mentions: [m.sender] })
-            await envio.catch(() => {})
-          }
-        } catch {}
-      }
-      return next()
     })
   }
 }
