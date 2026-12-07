@@ -16,7 +16,7 @@
     "check": "npm run lint && npm run analisis && npm test"
   },
   "dependencies": {
-    "@axel-dev09/zyrix": "github:Axelix09/zyrix",
+    "@axel-dev09/zyrix": "github:Axelix09/zyrix#8fcb3be",
     "axios": "^1.7.7",
     "cheerio": "^1.0.0",
     "mongodb": "^6.9.0",
