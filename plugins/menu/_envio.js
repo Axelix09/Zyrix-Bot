@@ -20,24 +20,7 @@ const memoria = new Map()
 export const enviarImagenConTexto = async (m, imagen, texto) => {
   const foto = await cargarImagen(imagen)
   if (!foto) return enviarTexto(m, texto)
-  return sock.sendImage(m.chat, foto, { caption: texto, quoted: citar(m) })
-}
-
-export const enviarConPreview = async (m, imagen, texto, { titulo = '', cuerpo = '', url = cfg.canal } = {}) => {
-  const foto = await cargarImagen(imagen)
-  if (!foto) return enviarTexto(m, texto)
-  return sock.sendText(m.chat, texto, {
-    quoted: citar(m),
-    adReply: {
-      title: titulo,
-      body: cuerpo,
-      thumbnail: foto,
-      mediaType: 1,
-      renderLargerThumbnail: true,
-      showAdAttribution: false,
-      ...(url ? { sourceUrl: url } : {})
-    }
-  })
+  return sock.sendMessage(m.chat, { image: foto, caption: texto }, { quoted: citar(m) })
 }
 
 const cargarImagen = async (archivo) => {

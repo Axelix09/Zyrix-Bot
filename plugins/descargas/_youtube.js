@@ -38,16 +38,6 @@ export const miniatura = async (r) => {
   return null
 }
 
-const vista = (r, tipo, foto) => ({
-  title: String(r.title || P.nombre || 'YouTube').slice(0, 90),
-  body: `${tipo === 'audio' ? '🎧' : '🎬'} ${r.duration}${r.quality ? ` · ${r.quality}` : ''}${r.author ? ` · ${r.author}` : ''}`.slice(0, 90),
-  mediaType: 1,
-  renderLargerThumbnail: true,
-  showAdAttribution: true,
-  sourceUrl: r.source,
-  ...(foto ? { thumbnail: foto } : { thumbnailUrl: r.thumbnail })
-})
-
 const limiteMinutos = (tipo) => (tipo === 'audio' ? cfg.descargas?.maxMinutosAudio ?? 30 : cfg.descargas?.maxMinutosVideo ?? 15)
 
 export const verificarDuracion = (r, tipo) => {
@@ -67,13 +57,12 @@ export const entregarAudio = async (m, r) => {
   verificarDuracion(r, 'audio')
   const texto = tarjeta(r, 'audio')
   const foto = await miniatura(r)
-  if (foto) await sock.sendImage(m.chat, foto, { caption: texto, quoted: m.event }).catch(() => m.reply(texto))
+  if (foto) await sock.sendMessage(m.chat, { image: foto, caption: texto }, { quoted: m.event }).catch(() => m.reply(texto))
   else await m.reply(texto)
-  return enviarAudio(m, r.url, { fileName: r.filename, adReply: vista(r, 'audio', foto) })
+  return enviarAudio(m, r.url, { fileName: r.filename })
 }
 
-export const entregarVideo = async (m, r) => {
+export const entregarVideo = (m, r) => {
   verificarDuracion(r, 'video')
-  const foto = await miniatura(r)
-  return enviarVideo(m, r.url, tarjeta(r, 'video'), null, { adReply: vista(r, 'video', foto) })
+  return enviarVideo(m, r.url, tarjeta(r, 'video'))
 }
