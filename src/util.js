@@ -192,9 +192,29 @@ export const tiempo = (texto) => {
   return f ? Number(f[1]) * { s: 1000, m: 60000, h: 3600000, d: 86400000 }[f[2].toLowerCase()] : 0
 }
 
-export const listaGrupos = async (sock) => {
-  const todos = await sock.groups.all()
-  return (Array.isArray(todos) ? todos : Object.values(todos)).sort((a, b) => String(a.subject || a.id).localeCompare(String(b.subject || b.id)))
+let gruposUltimos = { cuando: 0, lista: [] }
+
+export const listaGrupos = async (sock, espera = 15000) => {
+  const consulta = (async () => {
+    const todos = await sock.groups.all()
+    return (Array.isArray(todos) ? todos : Object.values(todos)).sort((a, b) => String(a.subject || a.id).localeCompare(String(b.subject || b.id)))
+  })()
+  let despertar
+  const reloj = setTimeout(() => despertar(new Error('la lista de grupos tardó demasiado')), espera)
+  try {
+    const lista = await Promise.race([
+      consulta,
+      new Promise((_, listo) => { despertar = listo })
+    ])
+    clearTimeout(reloj)
+    gruposUltimos = { cuando: Date.now(), lista }
+    return lista
+  } catch (error) {
+    clearTimeout(reloj)
+    consulta.catch(() => {})
+    if (gruposUltimos.lista.length && Date.now() - gruposUltimos.cuando < 10 * 60_000) return gruposUltimos.lista
+    throw error
+  }
 }
 
 export const hoyLocal = (zona) => {

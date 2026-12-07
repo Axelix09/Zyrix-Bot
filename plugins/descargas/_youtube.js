@@ -41,9 +41,9 @@ export const miniatura = async (r) => {
 const vista = (r, tipo, foto) => ({
   title: String(r.title || P.nombre || 'YouTube').slice(0, 90),
   body: `${tipo === 'audio' ? '🎧' : '🎬'} ${r.duration}${r.quality ? ` · ${r.quality}` : ''}${r.author ? ` · ${r.author}` : ''}`.slice(0, 90),
-  mediaType: foto ? 1 : 0,
+  mediaType: 1,
   renderLargerThumbnail: true,
-  showAdAttribution: false,
+  showAdAttribution: true,
   sourceUrl: r.source,
   ...(foto ? { thumbnail: foto } : { thumbnailUrl: r.thumbnail })
 })
@@ -72,7 +72,8 @@ export const entregarAudio = async (m, r) => {
   return enviarAudio(m, r.url, { fileName: r.filename, adReply: vista(r, 'audio', foto) })
 }
 
-export const entregarVideo = (m, r) => {
+export const entregarVideo = async (m, r) => {
   verificarDuracion(r, 'video')
-  return enviarVideo(m, r.url, tarjeta(r, 'video'))
+  const foto = await miniatura(r)
+  return enviarVideo(m, r.url, tarjeta(r, 'video'), null, { adReply: vista(r, 'video', foto) })
 }
