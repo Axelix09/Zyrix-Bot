@@ -7,14 +7,14 @@ import { CAT, apuesta, titulo, lineaMercado } from './_economia.js'
 const FIGURAS = ['🍒', '🍋', '🍇', '🔔', '⭐', '💎']
 
 export default {
-  nombres: ['tragamonedas', 'slots'],
+  nombres: ['tragamonedas'],
   reaccion: '🎰',
   ...CAT,
   descripcion: 'tragamonedas con premios de hasta ×15',
-  uso: 'slots 100|todo',
+  uso: 'tragamonedas 100|todo',
   espera: 5,
   ejecutar: (m) => {
-    const a = apuesta(m, 'slots 100')
+    const a = apuesta(m, 'tragamonedas 100')
     if (a.error) return a.error
     const rodillos = [azar(FIGURAS), azar(FIGURAS), azar(FIGURAS)]
     const iguales = new Set(rodillos).size

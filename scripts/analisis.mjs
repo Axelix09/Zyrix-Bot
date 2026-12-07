@@ -90,6 +90,29 @@ const huerfanos = [...relativos]
   .filter((r) => r !== 'eslint.config.js' && r !== 'scripts/analisis.mjs')
   .sort()
 
+const duenos = new Map()
+const NOMBRES_RE = /nombres:\s*(?:\[([^\]]*)\]|'([^']+)')/g
+const FABRICAS_RE = /\b(?:interruptor|modoGrupo|bloqueo)\(\s*'([^']+)'/g
+const registrar = (nombre, relativo) => {
+  if (!nombre) return
+  if (!duenos.has(nombre)) duenos.set(nombre, [])
+  duenos.get(nombre).push(relativo)
+}
+for (const auto of autoCargados) {
+  const codigo = await fs.promises.readFile(path.join(RAIZ, auto), 'utf8')
+  for (const m of codigo.matchAll(NOMBRES_RE)) {
+    if (m[1]) {
+      for (const n of m[1].split(',')) registrar(n.trim().replace(/^'(.*)'$/, '$1'), auto)
+    } else {
+      registrar(m[2], auto)
+    }
+  }
+  for (const m of codigo.matchAll(FABRICAS_RE)) registrar(m[1], auto)
+}
+const duplicados = [...duenos]
+  .filter(([, lista]) => lista.length > 1)
+  .map(([nombre, lista]) => `'${nombre}' → ${lista.join(', ')}`)
+
 let fallo = false
 if (rotos.length) {
   fallo = true
@@ -101,7 +124,12 @@ if (huerfanos.length) {
   console.error(`\n⚠️  Archivos que nadie importa ni autocarga (${huerfanos.length}):`)
   for (const huerfano of huerfanos) console.error(`   ${huerfano}`)
 }
+if (duplicados.length) {
+  fallo = true
+  console.error(`\n❌ Nombres de comandos duplicados (${duplicados.length}):`)
+  for (const d of duplicados) console.error(`   ${d}`)
+}
 if (!fallo) {
-  console.log(`✅ ${relativos.size} archivos analizados: sin imports rotos ni módulos huérfanos.`)
+  console.log(`✅ ${relativos.size} archivos analizados: sin imports rotos, huérfanos ni comandos duplicados.`)
 }
 process.exit(fallo ? 1 : 0)

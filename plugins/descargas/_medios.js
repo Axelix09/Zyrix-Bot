@@ -137,8 +137,41 @@ const conTmp = async (url, enviar, { headers, ext, maxMB } = {}) => {
   }
 }
 
-export const enviarVideo = (m, url, caption, headers) =>
-  conTmp(url, (media) => sock.sendVideo(m.chat, media, { caption, quoted: m.event }), { headers, ext: extensionDe(url, null, 'mp4') })
+const TOPE_VIDEO = 16 * MB
+
+export const enviarVideo = async (m, url, caption, headers) => {
+  const archivo = await descargarTmp(url, { headers, ext: extensionDe(url, null, 'mp4') })
+  const comprimido = join(CARPETA, `${randomUUID()}.mp4`)
+  try {
+    const info = await stat(archivo).catch(() => null)
+    let ruta = archivo
+    if (info && info.size > TOPE_VIDEO) {
+      try {
+        await ffmpeg(['-i', archivo, '-vf', 'scale=640:-2', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '30', '-map', '0:v:0', '-map', '0:a:0?', '-c:a', 'aac', '-b:a', '64k', '-movflags', '+faststart', comprimido])
+        const leve = await stat(comprimido).catch(() => null)
+        if (leve && leve.size <= TOPE_VIDEO) ruta = comprimido
+      } catch {}
+    }
+    if (ruta === archivo && info && info.size > TOPE_VIDEO) {
+      return await sock.sendDocument(m.chat, { path: archivo }, {
+        fileName: 'video.mp4',
+        mimetype: 'video/mp4',
+        caption: `${caption ? `${caption}\n` : ''}📦 Pesa más de 16 MB, lo mandé como documento.`,
+        quoted: m.event
+      })
+    }
+    try {
+      return await sock.sendVideo(m.chat, { path: ruta }, { caption, quoted: m.event })
+    } catch (primero) {
+      const datos = await readFile(ruta).catch(() => {
+        throw primero
+      })
+      return await sock.sendVideo(m.chat, datos, { caption, quoted: m.event })
+    }
+  } finally {
+    await borrar(archivo, comprimido)
+  }
+}
 
 export const enviarImagen = (m, url, caption, headers) =>
   conTmp(url, (media) => sock.sendImage(m.chat, media, { caption, quoted: m.event }), { headers, ext: extensionDe(url, null, 'jpg'), maxMB: 25 })
