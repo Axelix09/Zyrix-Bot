@@ -13,7 +13,12 @@ export default {
   descripcion: 'lista numerada de los grupos del bot',
   uso: 'grupos [página]',
   ejecutar: async (m) => {
-    const lista = await listaGrupos(sock)
+    let lista
+    try {
+      lista = await listaGrupos(sock)
+    } catch (e) {
+      return m.reply(`⚠️ No pude listar los grupos: ${e?.message || e}`)
+    }
     const paginas = Math.max(Math.ceil(lista.length / POR_PAGINA), 1)
     const pagina = Math.min(Math.max(parseInt(m.args[0]) || 1, 1), paginas)
     const desde = (pagina - 1) * POR_PAGINA
