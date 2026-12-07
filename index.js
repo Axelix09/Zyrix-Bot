@@ -38,7 +38,7 @@ if (fs.existsSync(path.resolve('session')) && !fs.existsSync(path.join(sesionNue
 await start({
   session: './sesiones/main',
   phoneNumber: config.numero || (() => promptPhone('Número (con código de país, sin +): ')),
-  browser: ['Android', 'Android', '14'],
+  browser: ['Android', 'SMB Android', '14'],
   autoReset: true,
   maxRelaunches: 12,
   relaunchWindowMs: 10 * 60 * 1000,
