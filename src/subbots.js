@@ -256,7 +256,7 @@ export const iniciarSubBot = (numero, hooks = {}) => {
     autoReset: false,
     maxRelaunches: 8,
     reconnect: true,
-    browser: ['Android', 'SMB Android', '14'],
+    browser: ['Ubuntu', 'Chrome', '22.04.4'],
     syncFullHistory: false,
     markOnlineOnConnect: false,
     queryTimeoutMs: 20000,
