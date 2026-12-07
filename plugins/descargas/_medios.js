@@ -139,7 +139,7 @@ const conTmp = async (url, enviar, { headers, ext, maxMB } = {}) => {
 
 const TOPE_VIDEO = 16 * MB
 
-export const enviarVideo = async (m, url, caption, headers) => {
+export const enviarVideo = async (m, url, caption, headers, opciones = {}) => {
   const archivo = await descargarTmp(url, { headers, ext: extensionDe(url, null, 'mp4') })
   const comprimido = join(CARPETA, `${randomUUID()}.mp4`)
   try {
@@ -157,16 +157,22 @@ export const enviarVideo = async (m, url, caption, headers) => {
         fileName: 'video.mp4',
         mimetype: 'video/mp4',
         caption: `${caption ? `${caption}\n` : ''}📦 Pesa más de 16 MB, lo mandé como documento.`,
-        quoted: m.event
+        quoted: m.event,
+        ...opciones
       })
     }
     try {
-      return await sock.sendVideo(m.chat, { path: ruta }, { caption, quoted: m.event })
+      return await sock.sendVideo(m.chat, { path: ruta }, { caption, quoted: m.event, ...opciones })
     } catch (primero) {
       const datos = await readFile(ruta).catch(() => {
         throw primero
       })
-      return await sock.sendVideo(m.chat, datos, { caption, quoted: m.event })
+      try {
+        return await sock.sendVideo(m.chat, datos, { caption, quoted: m.event, ...opciones })
+      } catch {
+        const { adReply: _adReply, ...sinVista } = opciones
+        return await sock.sendVideo(m.chat, datos, { caption, quoted: m.event, ...sinVista })
+      }
     }
   } finally {
     await borrar(archivo, comprimido)
@@ -206,7 +212,12 @@ export const enviarAudio = async (m, url, opciones = {}) => {
       return await sock.sendAudio(m.chat, { path: ruta }, { quoted: m.event, ...opciones, mimetype })
     } catch {
       const finales = await readFile(ruta)
-      return await sock.sendAudio(m.chat, finales, { quoted: m.event, ...opciones, mimetype })
+      try {
+        return await sock.sendAudio(m.chat, finales, { quoted: m.event, ...opciones, mimetype })
+      } catch {
+        const { adReply: _adReply, ...sinVista } = opciones
+        return await sock.sendAudio(m.chat, finales, { quoted: m.event, ...sinVista, mimetype })
+      }
     }
   } finally {
     await borrar(archivo, convertida)
