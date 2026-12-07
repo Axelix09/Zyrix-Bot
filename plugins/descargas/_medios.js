@@ -139,7 +139,7 @@ const conTmp = async (url, enviar, { headers, ext, maxMB } = {}) => {
 
 const TOPE_VIDEO = 16 * MB
 
-export const enviarVideo = async (m, url, caption, headers, opciones = {}) => {
+export const enviarVideo = async (m, url, caption, headers) => {
   const archivo = await descargarTmp(url, { headers, ext: extensionDe(url, null, 'mp4') })
   const comprimido = join(CARPETA, `${randomUUID()}.mp4`)
   try {
@@ -153,26 +153,20 @@ export const enviarVideo = async (m, url, caption, headers, opciones = {}) => {
       } catch {}
     }
     if (ruta === archivo && info && info.size > TOPE_VIDEO) {
-      return await sock.sendDocument(m.chat, { path: archivo }, {
+      return await sock.sendMessage(m.chat, {
+        document: { path: archivo },
         fileName: 'video.mp4',
         mimetype: 'video/mp4',
-        caption: `${caption ? `${caption}\n` : ''}📦 Pesa más de 16 MB, lo mandé como documento.`,
-        quoted: m.event,
-        ...opciones
+        caption: `${caption ? `${caption}\n` : ''}📦 Pesa más de 16 MB, lo mandé como documento.`
       })
     }
     try {
-      return await sock.sendVideo(m.chat, { path: ruta }, { caption, quoted: m.event, ...opciones })
+      return await sock.sendMessage(m.chat, { video: { path: ruta }, caption, mimetype: 'video/mp4' }, { quoted: m.event })
     } catch (primero) {
       const datos = await readFile(ruta).catch(() => {
         throw primero
       })
-      try {
-        return await sock.sendVideo(m.chat, datos, { caption, quoted: m.event, ...opciones })
-      } catch {
-        const { adReply: _adReply, ...sinVista } = opciones
-        return await sock.sendVideo(m.chat, datos, { caption, quoted: m.event, ...sinVista })
-      }
+      return await sock.sendMessage(m.chat, { video: datos, caption, mimetype: 'video/mp4' }, { quoted: m.event })
     }
   } finally {
     await borrar(archivo, comprimido)
@@ -180,7 +174,7 @@ export const enviarVideo = async (m, url, caption, headers, opciones = {}) => {
 }
 
 export const enviarImagen = (m, url, caption, headers) =>
-  conTmp(url, (media) => sock.sendImage(m.chat, media, { caption, quoted: m.event }), { headers, ext: extensionDe(url, null, 'jpg'), maxMB: 25 })
+  conTmp(url, (media) => sock.sendMessage(m.chat, { image: media, caption }, { quoted: m.event }), { headers, ext: extensionDe(url, null, 'jpg'), maxMB: 25 })
 
 const mimetypeDeAudio = (datos) => {
   if (!datos || datos.length < 12) return null
@@ -209,15 +203,10 @@ export const enviarAudio = async (m, url, opciones = {}) => {
       }
     }
     try {
-      return await sock.sendAudio(m.chat, { path: ruta }, { quoted: m.event, ...opciones, mimetype })
+      return await sock.sendMessage(m.chat, { audio: { path: ruta }, mimetype }, { quoted: m.event })
     } catch {
       const finales = await readFile(ruta)
-      try {
-        return await sock.sendAudio(m.chat, finales, { quoted: m.event, ...opciones, mimetype })
-      } catch {
-        const { adReply: _adReply, ...sinVista } = opciones
-        return await sock.sendAudio(m.chat, finales, { quoted: m.event, ...sinVista, mimetype })
-      }
+      return await sock.sendMessage(m.chat, { audio: finales, mimetype }, { quoted: m.event })
     }
   } finally {
     await borrar(archivo, convertida)
@@ -225,7 +214,7 @@ export const enviarAudio = async (m, url, opciones = {}) => {
 }
 
 export const enviarDocumento = (m, url, { fileName, mimetype = mimeDe(fileName), caption, headers } = {}) =>
-  conTmp(url, (media) => sock.sendDocument(m.chat, media, { fileName, mimetype, caption, quoted: m.event }), { headers, ext: extensionDe(url, fileName, 'bin'), maxMB: limiteMB() })
+  conTmp(url, (media) => sock.sendMessage(m.chat, { document: media, fileName, mimetype, caption }, { quoted: m.event }), { headers, ext: extensionDe(url, fileName, 'bin'), maxMB: limiteMB() })
 
 export const enviarAlbum = async (m, urls, caption, headers) => {
   const lista = urls.filter(esUrlPublica).slice(0, 10)
@@ -234,7 +223,7 @@ export const enviarAlbum = async (m, urls, caption, headers) => {
   if (!archivos.length) throw new Error('No pude bajar las imágenes.')
   const mandar = (medios) =>
     medios.length === 1
-      ? sock.sendImage(m.chat, medios[0], { caption, quoted: m.event })
+      ? sock.sendMessage(m.chat, { image: medios[0], caption }, { quoted: m.event })
       : sock.sendAlbum(m.chat, medios.map((image, i) => ({ image, ...(i === 0 ? { caption } : {}) })), { quoted: m.event })
   try {
     try {
