@@ -135,9 +135,13 @@ export const ranking = (n = 10) =>
 
 export const ITEMS = {
   escudo: { icono: '🛡️', nombre: 'Escudo de racha', precio: 600, detalle: 'protege tu racha del diario una vez (máximo 3)' },
+  espada: { icono: '⚔️', nombre: 'Espada de duelo', precio: 500, detalle: '+12 de golpe en cada duelo (una por duelo, máximo 5)' },
+  pocion: { icono: '🧪', nombre: 'Poción de vida', precio: 300, detalle: 'cura 30 de vida en los duelos (una por uso, máximo 5)' },
   boost: { icono: '⚡', nombre: 'Boost x2', precio: 800, detalle: 'ingresos dobles por 24 horas' },
   vip: { icono: '🎫', nombre: 'Pase VIP', precio: 1500, detalle: 'enfriamientos a la mitad por 24 horas' }
 }
+
+export const APILABLES = { escudo: 3, espada: 5, pocion: 5 }
 
 const DURACION_ITEM = 86400000
 
@@ -145,10 +149,10 @@ export const regalarItem = (id, clave) => {
   const item = ITEMS[clave]
   if (!item) return null
   const f = ficha(id)
-  if (clave === 'escudo') {
-    const previos = f.items || {}
-    if ((previos.escudo || 0) >= 3) return null
-    f.items = { ...previos, escudo: (previos.escudo || 0) + 1 }
+  const tope = APILABLES[clave]
+  if (tope) {
+    if ((f.items?.[clave] || 0) >= tope) return null
+    f.items = { ...f.items, [clave]: (f.items?.[clave] || 0) + 1 }
   } else {
     const claveHasta = clave === 'boost' ? 'boostHasta' : 'vipHasta'
     const ahora = Date.now()
@@ -161,20 +165,25 @@ export const regalarItem = (id, clave) => {
 export const comprarItem = (id, clave) => {
   const item = ITEMS[clave]
   if (!item) return null
-  if (clave === 'escudo' && (ficha(id).items?.escudo || 0) >= 3) return null
+  const tope = APILABLES[clave]
+  if (tope && (ficha(id).items?.[clave] || 0) >= tope) return null
   if (!cobrar(id, item.precio)) return null
   return regalarItem(id, clave)
 }
 
-export const escudos = (id) => ficha(id).items?.escudo || 0
+export const cuantosItems = (id, clave) => ficha(id).items?.[clave] || 0
 
-export const consumirEscudo = (id) => {
+export const consumirItem = (id, clave) => {
   const f = ficha(id)
-  if (!(f.items?.escudo > 0)) return false
-  f.items = { ...f.items, escudo: f.items.escudo - 1 }
+  if (!(f.items?.[clave] > 0)) return false
+  f.items = { ...f.items, [clave]: f.items[clave] - 1 }
   almacen.marcar()
   return true
 }
+
+export const escudos = (id) => cuantosItems(id, 'escudo')
+
+export const consumirEscudo = (id) => consumirItem(id, 'escudo')
 
 export const boostResto = (id) => {
   const hasta = ficha(id).boostHasta || 0

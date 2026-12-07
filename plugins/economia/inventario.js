@@ -1,5 +1,5 @@
 // Zyrix Bot © Axelix09
-import { escudos, boostResto, vipResto, carcelResto, motivoCarcel, fichas } from '../../src/economia.js'
+import { cuantosItems, boostResto, vipResto, carcelResto, motivoCarcel, fichas } from '../../src/economia.js'
 import { chica, duracion, negrita } from '../../src/ui.js'
 import { CAT, yo, titulo } from './_economia.js'
 
@@ -12,7 +12,9 @@ export default {
     const id = yo(m)
     const f = fichas[id] || {}
     const lineas = []
-    lineas.push(`🛡️ Escudos de racha ▸ ${negrita(String(escudos(id)))}`)
+    lineas.push(`🛡️ Escudos de racha ▸ ${negrita(String(cuantosItems(id, 'escudo')))}`)
+    lineas.push(`⚔️ Espadas de duelo ▸ ${negrita(String(cuantosItems(id, 'espada')))}`)
+    lineas.push(`🧪 Pociones de vida ▸ ${negrita(String(cuantosItems(id, 'pocion')))}`)
     lineas.push(`⚡ Boost x2 ▸ ${boostResto(id) ? negrita(duracion(boostResto(id))) : chica('inactivo')}`)
     lineas.push(`🎫 Pase VIP ▸ ${vipResto(id) ? negrita(duracion(vipResto(id))) : chica('inactivo')}`)
     const encierro = carcelResto(id)

@@ -1,5 +1,5 @@
 // Zyrix Bot © Axelix09
-import { ITEMS, comprarItem, saldo, dinero } from '../../src/economia.js'
+import { APILABLES, ITEMS, comprarItem, saldo, dinero } from '../../src/economia.js'
 import { chica } from '../../src/ui.js'
 import { CAT, yo, libro, titulo, num } from './_economia.js'
 
@@ -20,7 +20,7 @@ export default {
       if (!item) return m.reply(`Uso: tienda comprar ${CLAVES.join('|')}`)
       const comprado = comprarItem(id, clave)
       if (!comprado) {
-        if (clave === 'escudo' && saldo(id) >= item.precio) return m.reply(chica('Ya tenés 3 escudos, es el máximo.'))
+        if (APILABLES[clave] && saldo(id) >= item.precio) return m.reply(chica(`Ya tenés ${APILABLES[clave]}, es el máximo.`))
         return m.reply(`No te alcanza. Cuesta ${dinero(item.precio)} y tenés ${dinero(saldo(id))}.`)
       }
       return m.reply(`${titulo(item.icono, 'COMPRADO', item.nombre)}\n> ${chica(item.detalle)}\n${item.icono} ${chica('Precio')} ▸ ${dinero(item.precio)}\n💼 ${chica('Saldo')} ▸ ${dinero(saldo(id))}`)
