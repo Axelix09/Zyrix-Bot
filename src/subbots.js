@@ -2,7 +2,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
-import { createLauncher, clientProfiles } from '@axel-dev09/zyrix'
+import { createLauncher } from '@axel-dev09/zyrix'
 import { createBot, vocabularioEs } from '@axel-dev09/zyrix/kit'
 import config from './config.js'
 import { conContexto, envolverUi } from './contexto.js'
@@ -256,7 +256,7 @@ export const iniciarSubBot = (numero, hooks = {}) => {
     autoReset: false,
     maxRelaunches: 8,
     reconnect: true,
-    browser: clientProfiles.ubuntu('Chrome'),
+    browser: ['Android', 'SMB Android', '14'],
     syncFullHistory: false,
     markOnlineOnConnect: false,
     queryTimeoutMs: 20000,

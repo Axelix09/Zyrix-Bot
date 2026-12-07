@@ -31,6 +31,18 @@ const hayRafaga = (m) => {
   return false
 }
 
+const INVISIBLES = /[\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]/gu
+const ETIQUETAS = /[\u{e0000}-\u{e007f}]|[\u{e0100}-\u{e01ef}]/gu
+const VARIACION = /[\u{fe00}-\u{fe0f}]/gu
+
+const esTraba = (texto) => {
+  if (!texto) return false
+  if (texto.length > 3000) return true
+  if ((texto.match(INVISIBLES) || []).length > 50) return true
+  if ((texto.match(ETIQUETAS) || []).length > 10) return true
+  return (texto.match(VARIACION) || []).length > 100
+}
+
 const filtros = new Map()
 
 const regexFiltro = (chat, palabras) => {
@@ -48,7 +60,7 @@ export default {
       if (!m.isGroup) return next()
       contar(m)
       const a = grupo(m.chat)
-      if (!a.silenciados && !a.modoadmin && !a.filtro && !a.antispam) return next()
+      if (!a.silenciados && !a.modoadmin && !a.filtro && !a.antispam && !a.antitraba) return next()
 
       const duenoOAdmin = async () => bot.isOwner(m) || (await m.isAdmin())
 
@@ -73,6 +85,12 @@ export default {
       if (a.antispam && hayRafaga(m) && !(await duenoOAdmin())) {
         if (await m.isBotAdmin()) m.delete().catch(noop)
         await sancionar(m.chat, m.sender, 'no hagas spam')
+        return
+      }
+
+      if (a.antitraba && esTraba(m.text) && !(await duenoOAdmin())) {
+        if (await m.isBotAdmin()) m.delete().catch(noop)
+        await sancionar(m.chat, m.sender, 'mandaste un mensaje que puede trabar el chat')
         return
       }
 
