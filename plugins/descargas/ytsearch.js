@@ -1,8 +1,8 @@
 // Zyrix Bot © Axelix09
 import { PLATAFORMAS, ficha } from './_ficha.js'
 import { tarea, entradaTexto } from './_descarga.js'
-import { entregarAudio } from './_youtube.js'
-import { enviarImagen } from './_medios.js'
+import { entregarAudio, miniatura } from './_youtube.js'
+import { enviarImagenDatos } from './_medios.js'
 import { identidad } from '../../src/util.js'
 import { error } from '../../src/consola.js'
 import { corto, partir } from '../menu/_texto.js'
@@ -62,10 +62,13 @@ export default {
       if (r.tipo === 'busqueda') {
         guardar(m, r.resultados)
 
-        const imagen = r.resultados.find((v) => v.thumbnail)?.thumbnail
-        if (imagen) {
+        // La foto es la del primer resultado, bajada por id del video: la URL del scraper a
+        // veces viene vacía o no responde, y así la miniatura llega igual.
+        const primero = r.resultados[0]
+        const foto = primero ? await miniatura({ source: primero.url, thumbnail: primero.thumbnail }) : null
+        if (foto) {
           const encabezado = `${P.icono} Resultados para «${corto(r.consulta, 40)}»`
-          await enviarImagen(m, imagen, encabezado).catch((e) => {
+          await enviarImagenDatos(m, foto, encabezado).catch((e) => {
             error(`[ytsearch] no pude mandar la miniatura (${e?.message || e})`)
           })
         }

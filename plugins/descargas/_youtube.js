@@ -1,8 +1,8 @@
 // Zyrix Bot © Axelix09
-import { cfg, sock } from '../../src/contexto.js'
+import { cfg } from '../../src/contexto.js'
 import { error } from '../../src/consola.js'
 import { PLATAFORMAS, ficha, segundos } from './_ficha.js'
-import { enviarAudio, enviarVideo } from './_medios.js'
+import { enviarAudio, enviarVideo, enviarImagenDatos } from './_medios.js'
 
 export const P = PLATAFORMAS.youtube
 
@@ -25,7 +25,9 @@ const descargarMiniatura = async (url) => {
 }
 
 export const miniatura = async (r) => {
-  const id = /(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/.exec(r.source || '')?.[1] || /([\w-]{11})\./.exec(r.thumbnail || '')?.[1]
+  const id = /(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/.exec(r.source || r.url || '')?.[1]
+    || (/^[\w-]{11}$/.test(r.id || '') ? r.id : null)
+    || /([\w-]{11})\./.exec(r.thumbnail || '')?.[1]
   if (id && MINIATURAS.has(id)) return MINIATURAS.get(id)
   const candidatas = [r.thumbnail, id && `https://i.ytimg.com/vi/${id}/hqdefault.jpg`, id && `https://i.ytimg.com/vi/${id}/mqdefault.jpg`].filter(Boolean)
   for (const url of candidatas) {
@@ -54,22 +56,16 @@ export const tarjeta = (r, tipo) =>
     detalles: [r.author && `👤 ${r.author}`, `⏱ ${r.duration}${r.quality ? ` · ${r.quality}` : ''}`]
   })
 
-// La vista previa viaja como tarjeta de enlace (externalAdReply, el kit de Zyrix): el thumbnail
-// va dentro del propio mensaje de texto y no depende de subir medios, así siempre llega. Si
-// WhatsApp no la confirma, la ficha sale como texto y no se pierde nada.
-const vista = (r, foto) => ({
-  title: String(r.title || P.nombre || 'YouTube').slice(0, 90),
-  body: [r.author, r.duration, r.quality].filter(Boolean).join(' · ').slice(0, 90),
-  mediaType: 1,
-  renderLargerThumbnail: true,
-  showAdAttribution: false,
-  ...(r.source ? { sourceUrl: r.source } : {}),
-  ...(foto ? { thumbnail: foto } : r.thumbnail ? { thumbnailUrl: r.thumbnail } : {})
-})
-
-const publicar = async (m, texto, foto, r) => {
+// La vista previa es la miniatura como imagen real con la ficha en el caption: se ve siempre,
+// a diferencia de la tarjeta externalAdReply, que WhatsApp no renderiza en cuentas normales.
+const publicar = async (m, texto, foto) => {
+  if (!foto) {
+    error('[youtube] no pude bajar la miniatura; mando la ficha como texto')
+    await m.reply(texto)
+    return false
+  }
   try {
-    const envio = await sock.sendText(m.chat, texto, { quoted: m.event, adReply: vista(r, foto) })
+    const envio = await enviarImagenDatos(m, foto, texto)
     if (envio?.status !== 'unconfirmed') return true
     error('[youtube] WhatsApp no confirmó la vista previa; la mando como texto')
   } catch (e) {
@@ -83,7 +79,7 @@ export const entregarAudio = async (m, r) => {
   verificarDuracion(r, 'audio')
   const texto = tarjeta(r, 'audio')
   const foto = await miniatura(r)
-  await publicar(m, texto, foto, r)
+  await publicar(m, texto, foto)
   return enviarAudio(m, r.url, { fileName: r.filename })
 }
 
@@ -91,6 +87,6 @@ export const entregarVideo = async (m, r) => {
   verificarDuracion(r, 'video')
   const texto = tarjeta(r, 'video')
   const foto = await miniatura(r)
-  const publicada = await publicar(m, texto, foto, r)
+  const publicada = await publicar(m, texto, foto)
   return enviarVideo(m, r.url, publicada ? undefined : texto)
 }

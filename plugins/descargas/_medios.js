@@ -185,6 +185,10 @@ export const enviarVideo = async (m, url, caption, headers) => {
   }
 }
 
+// Imagen ya descargada (Buffer): no vuelve a pedirla a la red.
+export const enviarImagenDatos = (m, datos, caption) =>
+  sock.sendMessage(m.chat, { image: datos, caption: leyenda(caption) }, { quoted: m.event })
+
 export const enviarImagen = (m, url, caption, headers) =>
   conTmp(url, (media) => sock.sendMessage(m.chat, { image: media, caption: leyenda(caption) }, { quoted: m.event }), { headers, ext: extensionDe(url, null, 'jpg'), maxMB: 25 })
 
