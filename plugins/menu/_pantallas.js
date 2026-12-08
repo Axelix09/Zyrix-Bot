@@ -4,7 +4,7 @@ import { duracion, chica } from '../../src/ui.js'
 import { totalComandos, buscarComando } from './_catalogo.js'
 import { principal, directorio, paginaCategoria, detalle, todoEnTexto } from './_texto.js'
 import { botonLista, seccionesCategorias, seccionesComandos } from './_botones.js'
-import { IMAGENES, imagenCategoria, enviarTexto, enviarImagenConTexto, enviarInteractivo, conRespaldo } from './_envio.js'
+import { IMAGENES, imagenCategoria, enviarTexto, enviarFoto, enviarImagenConTexto, enviarInteractivo, conRespaldo } from './_envio.js'
 
 const datos = (m, categorias, p) => ({
   usuario: m.pushName || chica('usuario'),
@@ -17,15 +17,17 @@ const datos = (m, categorias, p) => ({
   p
 })
 
-// El menú sale con la foto y la lista interactiva de categorías. Si el interactivo falla,
-// el respaldo manda la misma foto con el texto completo (las categorías ya van escritas).
+// El texto del menú y la lista de categorías viajan en el cuerpo del interactivo, nunca en el
+// caption de la foto (WhatsApp recorta los captions largos). La foto va en su propio mensaje.
 export const enviarPrincipal = (m, categorias, p) => {
   const texto = principal({ ...datos(m, categorias, p), claves: categorias.map((c) => `${c.emoji} ${c.clave}`) })
-  return conRespaldo('el menú', () => enviarInteractivo(m, {
-    imagen: IMAGENES.principal,
-    texto,
-    botones: [botonLista(`📂 ${chica('categorías')}`, seccionesCategorias(categorias, p))]
-  }), () => enviarImagenConTexto(m, IMAGENES.principal, texto))
+  return conRespaldo('el menú', async () => {
+    await enviarFoto(m, IMAGENES.principal)
+    return enviarInteractivo(m, {
+      texto,
+      botones: [botonLista(`📂 ${chica('categorías')}`, seccionesCategorias(categorias, p))]
+    })
+  }, () => enviarTexto(m, texto))
 }
 
 export const enviarDirectorio = (m, categorias, p) => {

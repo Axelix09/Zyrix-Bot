@@ -17,6 +17,18 @@ export const imagenCategoria = (clave) => (/^[a-z0-9_-]+$/.test(clave || '') ? r
 
 const memoria = new Map()
 
+// La foto va sola: el texto nunca depende del caption de la imagen, que WhatsApp recorta.
+export const enviarFoto = async (m, imagen) => {
+  const foto = await cargarImagen(imagen)
+  if (!foto) return undefined
+  try {
+    return await sock.sendMessage(m.chat, { image: foto }, { quoted: citar(m) })
+  } catch (error) {
+    console.error('[menu] No se pudo mandar la foto:', error?.message || error)
+    return undefined
+  }
+}
+
 // Sin límite de texto: la foto va con el caption completo y, si WhatsApp no acepta tanto
 // texto en un caption, la foto sale sola y el texto completo va después en sus partes.
 export const enviarImagenConTexto = async (m, imagen, texto) => {
