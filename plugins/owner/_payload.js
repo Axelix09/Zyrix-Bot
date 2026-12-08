@@ -55,6 +55,23 @@ export const limpiar = ({ key, message }) => {
   return { key, message: copia }
 }
 
+// Los nodos "adicionales" que la librería sí deja ver: el secreto del mensaje y los contextos.
+export const nodosDe = ({ message } = {}) => {
+  const nodos = {}
+  if (message?.messageSecret) {
+    const secreto = message.messageSecret
+    nodos.messageSecret = secreto?.length
+      ? { bytes: secreto.length, base64: Buffer.from(secreto).toString('base64') }
+      : secreto
+  }
+  if (message?.messageContextInfo) nodos.messageContextInfo = message.messageContextInfo
+  for (const [tipo, contenido] of Object.entries(message || {})) {
+    if (!contenido || typeof contenido !== 'object' || !contenido.contextInfo) continue
+    nodos[`${tipo}.contextInfo`] = contenido.contextInfo
+  }
+  return nodos
+}
+
 export const aTexto = (valor) =>
   JSON.stringify(valor, (_clave, v) => {
     if (v instanceof Uint8Array) return `<${v.length} bytes>`
