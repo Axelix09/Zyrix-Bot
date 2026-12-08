@@ -33,7 +33,7 @@ export const cabeza = (cat) =>
 
 export const pie = () => `  影 ${fuenteTitulo((cfg?.nombre || 'Zyrix Bot').toUpperCase())} 影`
 
-export const principal = ({ usuario, nombre, comandos, prefijos, activo, dueno }) =>
+export const principal = ({ usuario, nombre, comandos, prefijos, activo, dueno, claves, p }) =>
   [
     '╭✧━━━━━━━━━━✧╮',
     `｢ ❄ ${negrita(fuenteTitulo(nombre))} ❄ ｣`,
@@ -46,7 +46,9 @@ export const principal = ({ usuario, nombre, comandos, prefijos, activo, dueno }
     `» ⏱️ ${negrita(chica('activo'))}: ${activo}`,
     `» 📦 ${negrita(chica('comandos'))}: ${comandos}`,
     '',
-    `✧ ${cursiva('elegí una categoría tocando el botón 👇')} ✧`
+    ...(claves?.length
+      ? [`» 📂 ${negrita(chica('categorías'))}`, claves.join(' · '), cursiva(`${chica('abrí una con')} ${p || prefijos[0]}menu <categoría>`)]
+      : [`✧ ${cursiva('elegí una categoría tocando el botón 👇')} ✧`])
   ].join('\n')
 export const directorio = ({ comandos, categorias, p }) =>
   [

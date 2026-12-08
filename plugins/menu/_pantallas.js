@@ -3,17 +3,7 @@ import { bot, cfg } from '../../src/contexto.js'
 import { duracion, chica } from '../../src/ui.js'
 import { totalComandos, buscarComando } from './_catalogo.js'
 import { principal, directorio, paginaCategoria, detalle, todoEnTexto } from './_texto.js'
-import { botonLista, seccionesCategorias, seccionesComandos, botonesDirectorio } from './_botones.js'
-import { IMAGENES, imagenCategoria, enviarTexto, enviarInteractivo, enviarImagenConTexto, conRespaldo, LIMITE_CAPTION } from './_envio.js'
-
-const urlCanal = () => {
-  try {
-    const url = new URL(cfg.canal)
-    return url.protocol === 'https:' ? url.href : null
-  } catch {
-    return null
-  }
-}
+import { IMAGENES, imagenCategoria, enviarTexto, enviarImagenConTexto, conRespaldo, LIMITE_CAPTION } from './_envio.js'
 
 const datos = (m, categorias, p) => ({
   usuario: m.pushName || chica('usuario'),
@@ -26,19 +16,17 @@ const datos = (m, categorias, p) => ({
   p
 })
 
-export const enviarPrincipal = (m, categorias, p) =>
-  conRespaldo('la lista', () => enviarInteractivo(m, {
-    imagen: IMAGENES.principal,
-    texto: principal(datos(m, categorias, p)),
-    botones: [botonLista(`📂 ${chica('categorías')}`, seccionesCategorias(categorias, p))]
-  }), () => enviarTexto(m, directorio({ ...datos(m, categorias, p), categorias })))
+// La foto con el texto en el caption es el único formato que WhatsApp entrega siempre: el
+// interactivo con la imagen subida no llegaba a algunos clientes. Las categorías van en el texto.
+export const enviarPrincipal = (m, categorias, p) => {
+  const texto = principal({ ...datos(m, categorias, p), claves: categorias.map((c) => `${c.emoji} ${c.clave}`) })
+  return conRespaldo('el menú', () => enviarImagenConTexto(m, IMAGENES.principal, texto), () => enviarTexto(m, texto))
+}
 
-export const enviarDirectorio = (m, categorias, p) =>
-  conRespaldo('el directorio', () => enviarInteractivo(m, {
-    imagen: IMAGENES.directorio,
-    texto: directorio({ ...datos(m, categorias, p), categorias }),
-    botones: botonesDirectorio({ p, canal: urlCanal() })
-  }), () => enviarTexto(m, directorio({ ...datos(m, categorias, p), categorias })))
+export const enviarDirectorio = (m, categorias, p) => {
+  const texto = directorio({ ...datos(m, categorias, p), categorias })
+  return conRespaldo('el directorio', () => enviarImagenConTexto(m, IMAGENES.directorio, texto), () => enviarTexto(m, texto))
+}
 
 export const enviarCategoria = (m, cat, p) => {
   const texto = paginaCategoria({ cat, p })
@@ -51,11 +39,7 @@ export const enviarCategoria = (m, cat, p) => {
 
 export const enviarLista = (m, cat, p) => {
   const texto = `${cat.emoji} ${cat.titulo}\n${chica('tocá un comando para ver cómo se usa.')}`
-  return conRespaldo('la lista de comandos', () => enviarInteractivo(m, {
-    imagen: imagenCategoria(cat.clave),
-    texto,
-    botones: [botonLista(`📋 ${chica('comandos')}`, seccionesComandos(cat, cat.comandos, p))]
-  }), () => enviarTexto(m, paginaCategoria({ cat, p })))
+  return conRespaldo('la lista de comandos', () => enviarImagenConTexto(m, imagenCategoria(cat.clave), texto), () => enviarTexto(m, paginaCategoria({ cat, p })))
 }
 
 export const enviarTodo = (m, categorias, p) => enviarTexto(m, todoEnTexto({ ...datos(m, categorias, p), categorias }))

@@ -2,7 +2,7 @@
 import { cfg, sock } from '../../src/contexto.js'
 import { error } from '../../src/consola.js'
 import { PLATAFORMAS, ficha, segundos } from './_ficha.js'
-import { enviarAudio, enviarVideo, leyenda } from './_medios.js'
+import { enviarAudio, enviarVideo } from './_medios.js'
 
 export const P = PLATAFORMAS.youtube
 
@@ -54,17 +54,26 @@ export const tarjeta = (r, tipo) =>
     detalles: [r.author && `👤 ${r.author}`, `⏱ ${r.duration}${r.quality ? ` · ${r.quality}` : ''}`]
   })
 
-// La vista previa viaja en un mensaje aparte al archivo, así que se verifica que WhatsApp la
-// confirme: si la imagen falla o queda sin acuse, la ficha sale como texto y no se pierde nada.
-const publicar = async (m, texto, foto) => {
-  if (foto) {
-    try {
-      const envio = await sock.sendMessage(m.chat, { image: foto, caption: leyenda(texto) }, { quoted: m.event })
-      if (envio?.status !== 'unconfirmed') return true
-      error('[youtube] WhatsApp no confirmó la vista previa; la mando como texto')
-    } catch (e) {
-      error(`[youtube] la vista previa falló (${e?.message || e}); la mando como texto`)
-    }
+// La vista previa viaja como tarjeta de enlace (externalAdReply, el kit de Zyrix): el thumbnail
+// va dentro del propio mensaje de texto y no depende de subir medios, así siempre llega. Si
+// WhatsApp no la confirma, la ficha sale como texto y no se pierde nada.
+const vista = (r, foto) => ({
+  title: String(r.title || P.nombre || 'YouTube').slice(0, 90),
+  body: [r.author, r.duration, r.quality].filter(Boolean).join(' · ').slice(0, 90),
+  mediaType: 1,
+  renderLargerThumbnail: true,
+  showAdAttribution: false,
+  ...(r.source ? { sourceUrl: r.source } : {}),
+  ...(foto ? { thumbnail: foto } : r.thumbnail ? { thumbnailUrl: r.thumbnail } : {})
+})
+
+const publicar = async (m, texto, foto, r) => {
+  try {
+    const envio = await sock.sendText(m.chat, texto, { quoted: m.event, adReply: vista(r, foto) })
+    if (envio?.status !== 'unconfirmed') return true
+    error('[youtube] WhatsApp no confirmó la vista previa; la mando como texto')
+  } catch (e) {
+    error(`[youtube] la vista previa falló (${e?.message || e}); la mando como texto`)
   }
   await m.reply(texto)
   return false
@@ -74,7 +83,7 @@ export const entregarAudio = async (m, r) => {
   verificarDuracion(r, 'audio')
   const texto = tarjeta(r, 'audio')
   const foto = await miniatura(r)
-  await publicar(m, texto, foto)
+  await publicar(m, texto, foto, r)
   return enviarAudio(m, r.url, { fileName: r.filename })
 }
 
@@ -82,6 +91,6 @@ export const entregarVideo = async (m, r) => {
   verificarDuracion(r, 'video')
   const texto = tarjeta(r, 'video')
   const foto = await miniatura(r)
-  const publicada = await publicar(m, texto, foto)
+  const publicada = await publicar(m, texto, foto, r)
   return enviarVideo(m, r.url, publicada ? undefined : texto)
 }
