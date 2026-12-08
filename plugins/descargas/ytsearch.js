@@ -34,7 +34,7 @@ const elegido = (m, numero) => {
 }
 
 const linea = (v, i) =>
-  `${i + 1}. ${corto(v.title, 70)}\n> 👤 ${v.author} · ⏱ ${v.duration}${v.views ? ` · 👁 ${v.views}` : ''}`
+  `${i + 1}. ${corto(v.title, 70)}\n> 👤 ${v.author} · ⏱ ${v.duration}${v.views ? ` · 👁 ${v.views}` : ''}\n> 🔗 ${v.url}`
 
 export default {
   nombres: ['ytsearch', 'ytbuscar', 'yts'],

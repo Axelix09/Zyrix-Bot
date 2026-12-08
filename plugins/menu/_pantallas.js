@@ -4,7 +4,7 @@ import { duracion, chica } from '../../src/ui.js'
 import { totalComandos, buscarComando } from './_catalogo.js'
 import { principal, directorio, paginaCategoria, detalle, todoEnTexto } from './_texto.js'
 import { botonLista, seccionesCategorias, seccionesComandos, botonesDirectorio } from './_botones.js'
-import { IMAGENES, imagenCategoria, enviarTexto, enviarInteractivo, enviarImagenConTexto, conRespaldo } from './_envio.js'
+import { IMAGENES, imagenCategoria, enviarTexto, enviarInteractivo, enviarImagenConTexto, conRespaldo, LIMITE_CAPTION } from './_envio.js'
 
 const urlCanal = () => {
   try {
@@ -42,7 +42,10 @@ export const enviarDirectorio = (m, categorias, p) =>
 
 export const enviarCategoria = (m, cat, p) => {
   const texto = paginaCategoria({ cat, p })
-  return conRespaldo('la categoría', () => enviarImagenConTexto(m, imagenCategoria(cat.clave), texto), () => enviarTexto(m, texto))
+  // El caption de la imagen se corta en 1024: si la página con descripciones no entra,
+  // sale la lista pelada para que la foto y el texto viajen juntos en un solo mensaje.
+  const pagina = [...texto].length > LIMITE_CAPTION ? paginaCategoria({ cat, p, largo: 0 }) : texto
+  return conRespaldo('la categoría', () => enviarImagenConTexto(m, imagenCategoria(cat.clave), pagina), () => enviarTexto(m, pagina))
 }
 
 
