@@ -4,7 +4,7 @@ import { duracion, chica } from '../../src/ui.js'
 import { totalComandos, buscarComando } from './_catalogo.js'
 import { principal, directorio, paginaCategoria, detalle, todoEnTexto } from './_texto.js'
 import { botonLista, seccionesCategorias, seccionesComandos } from './_botones.js'
-import { IMAGENES, imagenCategoria, enviarTexto, enviarFoto, enviarImagenConTexto, enviarInteractivo, conRespaldo } from './_envio.js'
+import { IMAGENES, imagenCategoria, enviarTexto, enviarImagenConTexto, enviarInteractivo, conRespaldo } from './_envio.js'
 
 const datos = (m, categorias, p) => ({
   usuario: m.pushName || chica('usuario'),
@@ -17,19 +17,16 @@ const datos = (m, categorias, p) => ({
   p
 })
 
-// El texto del menú y la lista de categorías viajan en el cuerpo del interactivo, nunca en el
-// caption de la foto (WhatsApp recorta los captions largos). La foto va en su propio mensaje.
+// El menú sale en un solo mensaje: la foto como cabecera del interactivo, el texto en el cuerpo
+// y las categorías en el selector. Nada va en el caption y el cuerpo no repite las categorías.
 export const enviarPrincipal = (m, categorias, p) => {
   const base = datos(m, categorias, p)
   const claves = categorias.map((c) => `${c.emoji} ${c.clave}`)
-  return conRespaldo('el menú', async () => {
-    await enviarFoto(m, IMAGENES.principal)
-    // Las categorías viven solo en el selector: el cuerpo no las repite.
-    return enviarInteractivo(m, {
-      texto: principal(base),
-      botones: [botonLista(`📂 ${chica('categorías')}`, seccionesCategorias(categorias, p))]
-    })
-  }, () => enviarTexto(m, principal({ ...base, claves })))
+  return conRespaldo('el menú', () => enviarInteractivo(m, {
+    imagen: IMAGENES.principal,
+    texto: principal(base),
+    botones: [botonLista(`📂 ${chica('categorías')}`, seccionesCategorias(categorias, p))]
+  }), () => enviarImagenConTexto(m, IMAGENES.principal, principal({ ...base, claves })))
 }
 
 export const enviarDirectorio = (m, categorias, p) => {

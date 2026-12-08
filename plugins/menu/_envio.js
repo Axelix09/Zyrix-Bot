@@ -17,18 +17,6 @@ export const imagenCategoria = (clave) => (/^[a-z0-9_-]+$/.test(clave || '') ? r
 
 const memoria = new Map()
 
-// La foto va sola: el texto nunca depende del caption de la imagen, que WhatsApp recorta.
-export const enviarFoto = async (m, imagen) => {
-  const foto = await cargarImagen(imagen)
-  if (!foto) return undefined
-  try {
-    return await sock.sendMessage(m.chat, { image: foto }, { quoted: citar(m) })
-  } catch (error) {
-    console.error('[menu] No se pudo mandar la foto:', error?.message || error)
-    return undefined
-  }
-}
-
 // Sin límite de texto: la foto va con el caption completo y, si WhatsApp no acepta tanto
 // texto en un caption, la foto sale sola y el texto completo va después en sus partes.
 export const enviarImagenConTexto = async (m, imagen, texto) => {
@@ -78,22 +66,16 @@ export const enviarInteractivo = async (m, { imagen, texto, botones }) => {
     buttons: botones,
     quoted: citar(m)
   }
+  // Con imagen, la cabecera de la foto viaja dentro del mismo interactivo: un solo mensaje.
   const foto = await cargarImagen(imagen)
-  if (foto) {
-    try {
-      return await sock.sendInteractive(m.chat, { ...opciones, image: foto })
-    } catch (error) {
-      if (!/upload|fetch|media|network|econn|enotfound|timeout/i.test(String(error?.message || error))) throw error
-    }
-  }
-  return sock.sendInteractive(m.chat, opciones)
+  return sock.sendInteractive(m.chat, foto ? { ...opciones, image: foto } : opciones)
 }
 
 export const conRespaldo = async (etiqueta, intento, respaldo) => {
   try {
     return await intento()
   } catch (error) {
-    console.error(`[menu] No se pudo enviar ${etiqueta}; envío texto:`, error?.message || error)
+    console.error(`[menu] No se pudo enviar ${etiqueta}; mando el respaldo:`, error?.message || error)
     return respaldo()
   }
 }
