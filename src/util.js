@@ -194,10 +194,29 @@ export const tiempo = (texto) => {
 
 let gruposUltimos = { cuando: 0, lista: [] }
 
+// El socket guarda la metadata de los grupos que ya consultó (la usa al mandar mensajes a un
+// grupo). Sirve de respaldo cuando la consulta en vivo falla o tarda, así la lista nunca queda vacía.
+const gruposEnCache = (sock) => {
+  const lista = []
+  try {
+    for (const entrada of sock?.groupCache?.map?.values?.() || []) {
+      const meta = entrada?.value ?? entrada
+      if (meta?.id) lista.push(meta)
+    }
+  } catch {}
+  return lista
+}
+
+const sinRepetidos = (listas) => {
+  const porId = new Map()
+  for (const lista of listas) for (const grupo of lista || []) if (grupo?.id) porId.set(grupo.id, grupo)
+  return [...porId.values()].sort((a, b) => String(a.subject || a.id).localeCompare(String(b.subject || b.id)))
+}
+
 export const listaGrupos = async (sock, espera = 15000) => {
   const consulta = (async () => {
     const todos = await sock.groups.all()
-    return (Array.isArray(todos) ? todos : Object.values(todos)).sort((a, b) => String(a.subject || a.id).localeCompare(String(b.subject || b.id)))
+    return sinRepetidos([Array.isArray(todos) ? todos : Object.values(todos)])
   })()
   let despertar
   const reloj = setTimeout(() => despertar(new Error('la lista de grupos tardó demasiado')), espera)
@@ -212,7 +231,8 @@ export const listaGrupos = async (sock, espera = 15000) => {
   } catch (error) {
     clearTimeout(reloj)
     consulta.catch(() => {})
-    if (gruposUltimos.lista.length && Date.now() - gruposUltimos.cuando < 10 * 60_000) return gruposUltimos.lista
+    const respaldo = sinRepetidos([gruposEnCache(sock), gruposUltimos.lista])
+    if (respaldo.length) return respaldo
     throw error
   }
 }

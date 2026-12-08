@@ -11,6 +11,17 @@ import { ffmpeg } from '../multimedia/_multimedia.js'
 
 const MB = 1024 * 1024
 
+// WhatsApp corta los captions de imagen, video y documento en 1024 caracteres: si el texto
+// pasa de ahí el mensaje no se entrega. Todo lo que viaje como caption pasa por acá.
+export const LIMITE_CAPTION = 1024
+
+export const leyenda = (texto, max = LIMITE_CAPTION) => {
+  if (typeof texto !== 'string') return texto
+  const puntos = [...texto]
+  if (puntos.length <= max) return texto
+  return `${puntos.slice(0, max - 1).join('').replace(/[\s.,;:]+$/, '')}…`
+}
+
 const AGENTE = 'Mozilla/5.0 (Linux; Android 11; Redmi Note 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36'
 
 const MIMES = {
@@ -152,21 +163,22 @@ export const enviarVideo = async (m, url, caption, headers) => {
         if (leve && leve.size <= TOPE_VIDEO) ruta = comprimido
       } catch {}
     }
+    const leyendaVideo = leyenda(caption)
     if (ruta === archivo && info && info.size > TOPE_VIDEO) {
       return await sock.sendMessage(m.chat, {
         document: { path: archivo },
         fileName: 'video.mp4',
         mimetype: 'video/mp4',
-        caption: `${caption ? `${caption}\n` : ''}📦 Pesa más de 16 MB, lo mandé como documento.`
+        caption: leyenda(`${caption ? `${caption}\n` : ''}📦 Pesa más de 16 MB, lo mandé como documento.`)
       })
     }
     try {
-      return await sock.sendMessage(m.chat, { video: { path: ruta }, caption, mimetype: 'video/mp4' }, { quoted: m.event })
+      return await sock.sendMessage(m.chat, { video: { path: ruta }, caption: leyendaVideo, mimetype: 'video/mp4' }, { quoted: m.event })
     } catch (primero) {
       const datos = await readFile(ruta).catch(() => {
         throw primero
       })
-      return await sock.sendMessage(m.chat, { video: datos, caption, mimetype: 'video/mp4' }, { quoted: m.event })
+      return await sock.sendMessage(m.chat, { video: datos, caption: leyendaVideo, mimetype: 'video/mp4' }, { quoted: m.event })
     }
   } finally {
     await borrar(archivo, comprimido)
@@ -174,7 +186,18 @@ export const enviarVideo = async (m, url, caption, headers) => {
 }
 
 export const enviarImagen = (m, url, caption, headers) =>
-  conTmp(url, (media) => sock.sendMessage(m.chat, { image: media, caption }, { quoted: m.event }), { headers, ext: extensionDe(url, null, 'jpg'), maxMB: 25 })
+  conTmp(url, (media) => sock.sendMessage(m.chat, { image: media, caption: leyenda(caption) }, { quoted: m.event }), { headers, ext: extensionDe(url, null, 'jpg'), maxMB: 25 })
+
+// Igual que enviarImagen, pero con la ficha como red de seguridad: si la foto no se pudo
+// mandar o WhatsApp no confirmó la entrega, el texto sale igual y no se pierde el mensaje.
+export const enviarImagenTexto = async (m, url, caption, headers) => {
+  try {
+    const envio = await enviarImagen(m, url, caption, headers)
+    if (envio?.status !== 'unconfirmed') return envio
+  } catch {}
+  if (typeof caption === 'string' && caption) await m.reply(caption)
+  return { status: 'sent', texto: true }
+}
 
 const mimetypeDeAudio = (datos) => {
   if (!datos || datos.length < 12) return null
@@ -214,17 +237,18 @@ export const enviarAudio = async (m, url, opciones = {}) => {
 }
 
 export const enviarDocumento = (m, url, { fileName, mimetype = mimeDe(fileName), caption, headers } = {}) =>
-  conTmp(url, (media) => sock.sendMessage(m.chat, { document: media, fileName, mimetype, caption }, { quoted: m.event }), { headers, ext: extensionDe(url, fileName, 'bin'), maxMB: limiteMB() })
+  conTmp(url, (media) => sock.sendMessage(m.chat, { document: media, fileName, mimetype, caption: leyenda(caption) }, { quoted: m.event }), { headers, ext: extensionDe(url, fileName, 'bin'), maxMB: limiteMB() })
 
 export const enviarAlbum = async (m, urls, caption, headers) => {
   const lista = urls.filter(esUrlPublica).slice(0, 10)
   const resultados = await Promise.allSettled(lista.map((u) => descargarTmp(u, { headers, maxMB: 15, ext: extensionDe(u, null, 'jpg') })))
   const archivos = resultados.filter((r) => r.status === 'fulfilled').map((r) => r.value)
   if (!archivos.length) throw new Error('No pude bajar las imágenes.')
+  const leyendaAlbum = leyenda(caption)
   const mandar = (medios) =>
     medios.length === 1
-      ? sock.sendMessage(m.chat, { image: medios[0], caption }, { quoted: m.event })
-      : sock.sendAlbum(m.chat, medios.map((image, i) => ({ image, ...(i === 0 ? { caption } : {}) })), { quoted: m.event })
+      ? sock.sendMessage(m.chat, { image: medios[0], caption: leyendaAlbum }, { quoted: m.event })
+      : sock.sendAlbum(m.chat, medios.map((image, i) => ({ image, ...(i === 0 ? { caption: leyendaAlbum } : {}) })), { quoted: m.event })
   try {
     try {
       return await mandar(archivos.map((path) => ({ path })))

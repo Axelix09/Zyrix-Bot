@@ -17,9 +17,17 @@ export const imagenCategoria = (clave) => (/^[a-z0-9_-]+$/.test(clave || '') ? r
 
 const memoria = new Map()
 
+// El caption de una imagen se corta en 1024 caracteres: si una categoría trae más texto,
+// la foto va sola y el texto sale después en sus propias partes.
+const LIMITE_CAPTION = 1024
+
 export const enviarImagenConTexto = async (m, imagen, texto) => {
   const foto = await cargarImagen(imagen)
   if (!foto) return enviarTexto(m, texto)
+  if ([...texto].length > LIMITE_CAPTION) {
+    await sock.sendMessage(m.chat, { image: foto }, { quoted: citar(m) })
+    return enviarTexto(m, texto)
+  }
   return sock.sendMessage(m.chat, { image: foto, caption: texto }, { quoted: citar(m) })
 }
 

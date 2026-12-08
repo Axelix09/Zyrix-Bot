@@ -1,7 +1,8 @@
 // Zyrix Bot © Axelix09
 import { cfg, sock } from '../../src/contexto.js'
+import { error } from '../../src/consola.js'
 import { PLATAFORMAS, ficha, segundos } from './_ficha.js'
-import { enviarAudio, enviarVideo } from './_medios.js'
+import { enviarAudio, enviarVideo, leyenda } from './_medios.js'
 
 export const P = PLATAFORMAS.youtube
 
@@ -53,16 +54,34 @@ export const tarjeta = (r, tipo) =>
     detalles: [r.author && `👤 ${r.author}`, `⏱ ${r.duration}${r.quality ? ` · ${r.quality}` : ''}`]
   })
 
+// La vista previa viaja en un mensaje aparte al archivo, así que se verifica que WhatsApp la
+// confirme: si la imagen falla o queda sin acuse, la ficha sale como texto y no se pierde nada.
+const publicar = async (m, texto, foto) => {
+  if (foto) {
+    try {
+      const envio = await sock.sendMessage(m.chat, { image: foto, caption: leyenda(texto) }, { quoted: m.event })
+      if (envio?.status !== 'unconfirmed') return true
+      error('[youtube] WhatsApp no confirmó la vista previa; la mando como texto')
+    } catch (e) {
+      error(`[youtube] la vista previa falló (${e?.message || e}); la mando como texto`)
+    }
+  }
+  await m.reply(texto)
+  return false
+}
+
 export const entregarAudio = async (m, r) => {
   verificarDuracion(r, 'audio')
   const texto = tarjeta(r, 'audio')
   const foto = await miniatura(r)
-  if (foto) await sock.sendMessage(m.chat, { image: foto, caption: texto }, { quoted: m.event }).catch(() => m.reply(texto))
-  else await m.reply(texto)
+  await publicar(m, texto, foto)
   return enviarAudio(m, r.url, { fileName: r.filename })
 }
 
-export const entregarVideo = (m, r) => {
+export const entregarVideo = async (m, r) => {
   verificarDuracion(r, 'video')
-  return enviarVideo(m, r.url, tarjeta(r, 'video'))
+  const texto = tarjeta(r, 'video')
+  const foto = await miniatura(r)
+  const publicada = await publicar(m, texto, foto)
+  return enviarVideo(m, r.url, publicada ? undefined : texto)
 }

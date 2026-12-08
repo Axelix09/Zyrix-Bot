@@ -22,6 +22,7 @@ process.on('exit', guardarTodo)
 info('Iniciando Zyrix Bot...')
 
 if (!mongoActivo()) aviso('MongoDB no está configurado: los datos se guardan en JSON local')
+if (!config.duenos?.length) aviso('No hay dueños en src/config.js: los comandos de owner van a rechazar a todos.')
 
 const sesionNueva = path.resolve('sesiones', 'main')
 if (fs.existsSync(path.resolve('session')) && !fs.existsSync(path.join(sesionNueva, 'state.json'))) {

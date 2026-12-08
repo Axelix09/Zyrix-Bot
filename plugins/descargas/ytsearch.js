@@ -4,6 +4,8 @@ import { tarea, entradaTexto } from './_descarga.js'
 import { entregarAudio } from './_youtube.js'
 import { enviarImagen } from './_medios.js'
 import { identidad } from '../../src/util.js'
+import { error } from '../../src/consola.js'
+import { corto, partir } from '../menu/_texto.js'
 import { sock } from '../../src/contexto.js'
 
 const P = PLATAFORMAS.youtube
@@ -11,6 +13,10 @@ const P = PLATAFORMAS.youtube
 const VIGENCIA_MS = 10 * 60 * 1000
 
 const MAX_RESULTADOS = 8
+
+// La lista viaja como texto: el caption de una imagen se corta en 1024 caracteres y con ocho
+// resultados se pasa, así que la imagen lleva apenas el encabezado y los resultados van aparte.
+const LIMITE_TEXTO = 3500
 
 const ultimas = new Map()
 
@@ -28,7 +34,7 @@ const elegido = (m, numero) => {
 }
 
 const linea = (v, i) =>
-  `${i + 1}. ${v.title}\n> 👤 ${v.author} · ⏱ ${v.duration}${v.views ? ` · 👁 ${v.views}` : ''}`
+  `${i + 1}. ${corto(v.title, 70)}\n> 👤 ${v.author} · ⏱ ${v.duration}${v.views ? ` · 👁 ${v.views}` : ''}`
 
 export default {
   nombres: ['ytsearch', 'ytbuscar', 'yts'],
@@ -55,10 +61,21 @@ export default {
     enviar: async (m, r) => {
       if (r.tipo === 'busqueda') {
         guardar(m, r.resultados)
-        const texto = `${ficha({ plataforma: P, tipo: `resultados para «${r.consulta.slice(0, 30)}»`, detalles: r.resultados.map(linea) })}\n_Elegí uno con ${m.prefix}ytsearch 1 (se cobra como descarga)_`
+
         const imagen = r.resultados.find((v) => v.thumbnail)?.thumbnail
-        if (imagen) await enviarImagen(m, imagen, texto).catch(() => m.reply(texto))
-        else await m.reply(texto)
+        if (imagen) {
+          const encabezado = `${P.icono} Resultados para «${corto(r.consulta, 40)}»`
+          await enviarImagen(m, imagen, encabezado).catch((e) => {
+            error(`[ytsearch] no pude mandar la miniatura (${e?.message || e})`)
+          })
+        }
+
+        const texto = [
+          ficha({ plataforma: P, tipo: `resultados para «${corto(r.consulta, 30)}»`, detalles: r.resultados.map(linea) }),
+          `_Elegí uno con ${m.prefix}ytsearch 1 (se cobra como descarga)_`
+        ].join('\n')
+
+        for (const parte of partir(texto, LIMITE_TEXTO)) await m.reply(parte)
         return { cobro: false }
       }
       return entregarAudio(m, r.resultado)

@@ -17,8 +17,9 @@ export default {
     try {
       lista = await listaGrupos(sock)
     } catch (e) {
-      return m.reply(`⚠️ No pude listar los grupos: ${e?.message || e}`)
+      return m.reply(`⚠️ No pude listar los grupos: ${recortar(e?.message || e, 160)}`)
     }
+    if (!Array.isArray(lista)) lista = []
     const paginas = Math.max(Math.ceil(lista.length / POR_PAGINA), 1)
     const pagina = Math.min(Math.max(parseInt(m.args[0]) || 1, 1), paginas)
     const desde = (pagina - 1) * POR_PAGINA

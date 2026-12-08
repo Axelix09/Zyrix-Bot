@@ -1,5 +1,6 @@
 // Zyrix Bot © Axelix09
 import { cfg, sock } from '../../src/contexto.js'
+import { error } from '../../src/consola.js'
 import { saldo, cobrar, dinero } from '../../src/economia.js'
 import { identidad } from '../../src/util.js'
 import { falla, uso, usoTexto, enlaceInvalido } from './_ficha.js'
@@ -81,9 +82,10 @@ export const tarea = async (m, { plataforma, entrada, scraper, obtener, enviar, 
 > Cobrado ▸ ▼ ${dinero(precio)}
 > Saldo disponible ▸ ${dinero(saldo(id))}`).catch(() => {})
     }
-  } catch (error) {
+  } catch (problema) {
+    error(`[descargas/${scraper}] ${problema?.message || problema}`)
     await m.react('❌').catch(() => {})
-    await m.reply(falla(plataforma, razonDe(error)))
+    await m.reply(falla(plataforma, razonDe(problema)))
   } finally {
     salir()
   }

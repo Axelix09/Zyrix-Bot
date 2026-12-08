@@ -1,7 +1,7 @@
 // Zyrix Bot © Axelix09
 import { pedirJson } from '../../src/util.js'
 import { ficha, usoTexto } from '../descargas/_ficha.js'
-import { enviarImagen } from '../descargas/_medios.js'
+import { enviarImagenTexto } from '../descargas/_medios.js'
 
 const BASE = process.env.LUX_API_URL || 'https://luxinfinity.vercel.app'
 
@@ -32,7 +32,7 @@ export const crearStalk = ({ nombres, plataforma, tipo, titulo, endpoint, param 
         detalles: filas(d)
       })
       const foto = imagen(d)
-      if (foto) return enviarImagen(m, foto, texto).catch(() => m.reply(texto))
+      if (foto) return enviarImagenTexto(m, foto, texto)
       return m.reply(texto)
     } catch (e) {
       return m.reply(ficha({
