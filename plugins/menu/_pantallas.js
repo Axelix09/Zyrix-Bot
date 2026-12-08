@@ -17,8 +17,6 @@ const datos = (m, categorias, p) => ({
   p
 })
 
-// El menú sale en un solo mensaje: la foto como cabecera del interactivo, el texto en el cuerpo
-// y las categorías en el selector. Nada va en el caption y el cuerpo no repite las categorías.
 export const enviarPrincipal = (m, categorias, p) => {
   const base = datos(m, categorias, p)
   const claves = categorias.map((c) => `${c.emoji} ${c.clave}`)

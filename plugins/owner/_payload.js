@@ -2,7 +2,6 @@
 import { sock } from '../../src/contexto.js'
 import { mono } from '../../src/ui.js'
 
-// Más que esto en el chat queda ilegible: el payload se manda como .json.
 export const LIMITE_EN_CHAT = 3000
 
 const CITA = ['stanzaId', 'participant', 'participantAlt', 'remoteJid', 'remoteJidAlt', 'quotedMessage']
@@ -30,7 +29,6 @@ export const analizar = (m) => {
   }
 }
 
-// El mensaje al que se refiere el comando: el citado, el que pide -id, o el propio comando.
 export const origen = (m, o = {}) => {
   if (o.id) {
     const guardado = sock.store?.loadMessage?.(m.chat, o.id)
@@ -41,7 +39,6 @@ export const origen = (m, o = {}) => {
   return { key: m.key, message: m.message }
 }
 
-// Saca la cita y el messageSecret para que el payload se pueda reusar sin arrastrar el mensaje citado.
 export const limpiar = ({ key, message }) => {
   const copia = structuredClone(message || {})
   delete copia.messageSecret
@@ -55,7 +52,6 @@ export const limpiar = ({ key, message }) => {
   return { key, message: copia }
 }
 
-// Los nodos "adicionales" que la librería sí deja ver: el secreto del mensaje y los contextos.
 export const nodosDe = ({ message } = {}) => {
   const nodos = {}
   if (message?.messageSecret) {

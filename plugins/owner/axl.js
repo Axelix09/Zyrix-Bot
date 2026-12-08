@@ -5,7 +5,6 @@ import { negrita, cursiva, chica, fuenteTitulo } from '../../src/ui.js'
 import { OWNER } from './_avanzado.js'
 import { detalle } from '../menu/_texto.js'
 
-// Las herramientas de payload van primero y con el uso a la vista.
 const PAYLOAD = ['crudo', 'limpio', 'reenvio', 'nodos']
 
 const linea = (entrada, p, conUso) =>

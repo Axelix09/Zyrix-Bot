@@ -66,7 +66,6 @@ export const enviarInteractivo = async (m, { imagen, texto, botones }) => {
     buttons: botones,
     quoted: citar(m)
   }
-  // Con imagen, la cabecera de la foto viaja dentro del mismo interactivo: un solo mensaje.
   const foto = await cargarImagen(imagen)
   return sock.sendInteractive(m.chat, foto ? { ...opciones, image: foto } : opciones)
 }

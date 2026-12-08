@@ -62,8 +62,6 @@ export default {
       if (r.tipo === 'busqueda') {
         guardar(m, r.resultados)
 
-        // La foto es la del primer resultado, bajada por id del video: la URL del scraper a
-        // veces viene vacía o no responde, y así la miniatura llega igual.
         const primero = r.resultados[0]
         const foto = primero ? await miniatura({ source: primero.url, thumbnail: primero.thumbnail }) : null
         if (foto) {

@@ -1,0 +1,296 @@
+From 61a36c7605f6efe02b5f43c335a8c5d87999f633 Mon Sep 17 00:00:00 2001
+From: Axelix09 <axelix09@users.noreply.github.com>
+Date: Tue, 8 Dec 2026 03:19:45 +0000
+Subject: [PATCH] =?UTF-8?q?fix(media):=20completar=20width/height=20de=20l?=
+ =?UTF-8?q?as=20im=C3=A1genes=20como=20Baileys?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ README.es.md             |  2 +-
+ README.md                |  2 +-
+ src/content.js           |  6 ++-
+ src/image.js             | 81 ++++++++++++++++++++++++++++++++++
+ src/media.js             | 10 +++++
+ tests/image-size.test.js | 95 ++++++++++++++++++++++++++++++++++++++++
+ 6 files changed, 193 insertions(+), 3 deletions(-)
+ create mode 100644 src/image.js
+ create mode 100644 tests/image-size.test.js
+
+diff --git a/README.es.md b/README.es.md
+index 75ca105..16f7040 100644
+--- a/README.es.md
++++ b/README.es.md
+@@ -276,7 +276,7 @@ La superficie de API cubre las llamadas centrales de envío/recepción, grupos,
+ 
+ ### Media
+ 
+-Los tipos son `image`, `video`, `audio`, `document` y `sticker`. Puedes pasar un Buffer, un `Uint8Array`, una ruta, una URL, `{ url }`, `{ path }` o `{ stream }`. Los Buffer/URLs siguen sujetos a `maxMediaBytes` (100 MiB por defecto). Para archivos grandes, `{ stream }` se escribe por bloques a un temporal privado y luego se cifra/sube usando el flujo de archivos; el límite es `maxFileBytes` (2 GiB por defecto), y hace falta espacio libre en disco (durante el envío puede necesitar cerca de dos veces el tamaño del archivo, por los temporales de origen y cifrado). También se aceptan `thumbnail`, `width`, `height`, `seconds` y `waveform`. Para adjuntos pequeños, `downloadMedia(message)` devuelve un Buffer. Para descargar un adjunto grande sin cargarlo entero en memoria, usa `downloadMediaToFile(message, outputPath, { maxBytes, timeout })`: descifra por bloques y solo publica el archivo final si el MAC es válido. No sobrescribe un archivo de salida existente.
++Los tipos son `image`, `video`, `audio`, `document` y `sticker`. Puedes pasar un Buffer, un `Uint8Array`, una ruta, una URL, `{ url }`, `{ path }` o `{ stream }`. Los Buffer/URLs siguen sujetos a `maxMediaBytes` (100 MiB por defecto). Para archivos grandes, `{ stream }` se escribe por bloques a un temporal privado y luego se cifra/sube usando el flujo de archivos; el límite es `maxFileBytes` (2 GiB por defecto), y hace falta espacio libre en disco (durante el envío puede necesitar cerca de dos veces el tamaño del archivo, por los temporales de origen y cifrado). También se aceptan `thumbnail`, `width`, `height`, `seconds` y `waveform`. En las imágenes, `width` y `height` se leen de la cabecera del archivo (JPEG, PNG, GIF, WebP o BMP) cuando no los pasás. Para adjuntos pequeños, `downloadMedia(message)` devuelve un Buffer. Para descargar un adjunto grande sin cargarlo entero en memoria, usa `downloadMediaToFile(message, outputPath, { maxBytes, timeout })`: descifra por bloques y solo publica el archivo final si el MAC es válido. No sobrescribe un archivo de salida existente.
+ 
+ `sendAlbum` sube cada imagen o vídeo y los asocia con `MessageAssociation.MEDIA_ALBUM`. Devuelve los mensajes y los contadores de imágenes y vídeos. El protocolo no garantiza que todas las versiones de WhatsApp los muestren como una sola tarjeta.
+ 
+diff --git a/README.md b/README.md
+index cf752be..ee4d663 100644
+--- a/README.md
++++ b/README.md
+@@ -281,7 +281,7 @@ If the group uses disappearing messages and you do not pass `expiration`, Zyrix
+ 
+ ### Media
+ 
+-The types are `image`, `video`, `audio`, `document` and `sticker`. You can pass a Buffer, a `Uint8Array`, a path, a URL, `{ url }`, `{ path }` or `{ stream }`. Buffers and URLs are still bound by `maxMediaBytes` (100 MiB by default). For large files, `{ stream }` is written in chunks to a private temporary file and then encrypted and uploaded through the file path; the limit is `maxFileBytes` (2 GiB by default) and you need free disk space (a send may need close to twice the file size, for the source and encrypted temporaries). `thumbnail`, `width`, `height`, `seconds` and `waveform` are also accepted. For small attachments, `downloadMedia(message)` returns a Buffer. To download a large attachment without loading it into memory, use `downloadMediaToFile(message, outputPath, { maxBytes, timeout })`: it decrypts in chunks and only publishes the final file if the MAC is valid. It never overwrites an existing output file.
++The types are `image`, `video`, `audio`, `document` and `sticker`. You can pass a Buffer, a `Uint8Array`, a path, a URL, `{ url }`, `{ path }` or `{ stream }`. Buffers and URLs are still bound by `maxMediaBytes` (100 MiB by default). For large files, `{ stream }` is written in chunks to a private temporary file and then encrypted and uploaded through the file path; the limit is `maxFileBytes` (2 GiB by default) and you need free disk space (a send may need close to twice the file size, for the source and encrypted temporaries). `thumbnail`, `width`, `height`, `seconds` and `waveform` are also accepted. For images, `width` and `height` are read from the file header (JPEG, PNG, GIF, WebP or BMP) when you don't pass them. For small attachments, `downloadMedia(message)` returns a Buffer. To download a large attachment without loading it into memory, use `downloadMediaToFile(message, outputPath, { maxBytes, timeout })`: it decrypts in chunks and only publishes the final file if the MAC is valid. It never overwrites an existing output file.
+ 
+ `sendAlbum` uploads each image or video and associates them with `MessageAssociation.MEDIA_ALBUM`. It returns the messages and the image and video counts. The protocol does not guarantee every WhatsApp version shows them as a single card.
+ 
+diff --git a/src/content.js b/src/content.js
+index 45a1d0d..d1fa03b 100644
+--- a/src/content.js
++++ b/src/content.js
+@@ -1,6 +1,7 @@
+ import { randomBytes } from 'node:crypto'
+ import { proto } from './proto.js'
+ import { toBuffer, sniffMimeType } from './util.js'
++import { imageSize } from './image.js'
+ 
+ const CONTEXT_TYPES = new Set([
+   'extendedTextMessage', 'imageMessage', 'videoMessage', 'audioMessage', 'documentMessage', 'stickerMessage',
+@@ -24,6 +25,8 @@ const prepareInteractiveImage = async function (options) {
+   if (typeof this.uploadMedia !== 'function') throw new TypeError('this Zyrix socket cannot upload images')
+   const data = await toBuffer(options.image, this.maxMediaBytes)
+   const uploaded = await this.uploadMedia(data, 'image')
++  // La cabecera con imagen también necesita width/height, igual que un imageMessage normal.
++  const size = imageSize(data)
+   const header = {
+     ...(options.header || {}),
+     hasMediaAttachment: true,
+@@ -35,7 +38,8 @@ const prepareInteractiveImage = async function (options) {
+       fileEncSha256: uploaded.fileEncSha256,
+       fileSha256: uploaded.fileSha256,
+       fileLength: uploaded.fileLength,
+-      mediaKeyTimestamp: Math.floor(Date.now() / 1000)
++      mediaKeyTimestamp: Math.floor(Date.now() / 1000),
++      ...(size ? { width: size.width, height: size.height } : {})
+     }
+   }
+   const prepared = { ...options, header }
+diff --git a/src/image.js b/src/image.js
+new file mode 100644
+index 0000000..88ce1f1
+--- /dev/null
++++ b/src/image.js
+@@ -0,0 +1,81 @@
++// Dimensiones reales de una imagen, sin dependencias externas.
++// WhatsApp espera width y height en ImageMessage: Baileys las obtiene con sharp/jimp y las
++// setea cuando el llamador no las pasa. Sin ellas muchos clientes recortan la vista previa
++// o directamente no descargan la imagen.
++
++const hasBytes = (buffer, size) => Buffer.isBuffer(buffer) && buffer.length >= size
++
++const jpegSize = (buffer) => {
++  if (!hasBytes(buffer, 4) || buffer[0] !== 0xff || buffer[1] !== 0xd8) return null
++  let offset = 2
++  while (offset + 4 <= buffer.length) {
++    if (buffer[offset] !== 0xff) { offset++; continue }
++    const marker = buffer[offset + 1]
++    // Relleno (0xFF), reinicio de imagen (0xD8), TEM (0x01) y RSTn no llevan longitud.
++    if (marker === 0xff) { offset++; continue }
++    if (marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) { offset += 2; continue }
++    // EOI o inicio del escaneo antes de un SOF: la cabecera no trae dimensiones.
++    if (marker === 0xd9 || marker === 0xda) return null
++    const length = buffer.readUInt16BE(offset + 2)
++    if (length < 2) return null
++    // SOF0..SOF15 salvo DHT (0xC4), JPG (0xC8) y DAC (0xCC): largo(2) precisión(1) alto(2) ancho(2).
++    const isSof = marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc
++    if (isSof) {
++      if (offset + 9 > buffer.length) return null
++      return { width: buffer.readUInt16BE(offset + 7), height: buffer.readUInt16BE(offset + 5) }
++    }
++    offset += 2 + length
++  }
++  return null
++}
++
++const pngSize = (buffer) => {
++  if (!hasBytes(buffer, 24)) return null
++  if (buffer.readUInt32BE(0) !== 0x89504e47 || buffer.readUInt32BE(4) !== 0x0d0a1a0a) return null
++  if (buffer.toString('ascii', 12, 16) !== 'IHDR') return null
++  return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) }
++}
++
++const gifSize = (buffer) => {
++  if (!hasBytes(buffer, 10) || buffer.toString('ascii', 0, 4) !== 'GIF8') return null
++  return { width: buffer.readUInt16LE(6), height: buffer.readUInt16LE(8) }
++}
++
++const webpSize = (buffer) => {
++  if (!hasBytes(buffer, 20) || buffer.toString('ascii', 0, 4) !== 'RIFF' || buffer.toString('ascii', 8, 12) !== 'WEBP') return null
++  const chunk = buffer.toString('ascii', 12, 16)
++  if (chunk === 'VP8X') {
++    if (!hasBytes(buffer, 30)) return null
++    return {
++      width: 1 + (buffer[24] | (buffer[25] << 8) | (buffer[26] << 16)),
++      height: 1 + (buffer[27] | (buffer[28] << 8) | (buffer[29] << 16))
++    }
++  }
++  if (chunk === 'VP8L') {
++    if (!hasBytes(buffer, 25) || buffer[20] !== 0x2f) return null
++    const bits = buffer.readUInt32LE(21)
++    return { width: 1 + (bits & 0x3fff), height: 1 + ((bits >>> 14) & 0x3fff) }
++  }
++  if (chunk === 'VP8 ') {
++    if (!hasBytes(buffer, 30) || buffer[23] !== 0x9d || buffer[24] !== 0x01 || buffer[25] !== 0x2a) return null
++    return { width: buffer.readUInt16LE(26) & 0x3fff, height: buffer.readUInt16LE(28) & 0x3fff }
++  }
++  return null
++}
++
++const bmpSize = (buffer) => {
++  if (!hasBytes(buffer, 26) || buffer[0] !== 0x42 || buffer[1] !== 0x4d) return null
++  const width = buffer.readInt32LE(18)
++  const height = buffer.readInt32LE(22)
++  return height === 0 ? null : { width, height: Math.abs(height) }
++}
++
++// Devuelve { width, height } o null si el formato no se reconoce o la cabecera está incompleta.
++const imageSize = (buffer) => {
++  if (!hasBytes(buffer, 4)) return null
++  const size = jpegSize(buffer) || pngSize(buffer) || gifSize(buffer) || webpSize(buffer) || bmpSize(buffer)
++  if (!size || !(size.width > 0) || !(size.height > 0)) return null
++  return size
++}
++
++export { imageSize }
+diff --git a/src/media.js b/src/media.js
+index a7fa493..3458a4e 100644
+--- a/src/media.js
++++ b/src/media.js
+@@ -11,6 +11,7 @@ import { S_WHATSAPP_NET as S } from './util.js'
+ import { buildMessage, stickerPack, unwrapMessage } from './content.js'
+ import { normalizeJid } from './jid.js'
+ import { toBuffer, genId, sniffMimeType, sleep } from './util.js'
++import { imageSize } from './image.js'
+ import { ZyrixError, ErrorKind } from './errors.js'
+ 
+ const PATH = { image: '/mms/image', video: '/mms/video', audio: '/mms/audio', document: '/mms/document', sticker: '/mms/image', 'sticker-pack': '/mms/sticker-pack' }
+@@ -338,6 +339,15 @@ export default {
+     if (opts.thumbnail && type !== 'audio') body.jpegThumbnail = Buffer.from(opts.thumbnail)
+     if (Number.isInteger(opts.width)) body.width = opts.width
+     if (Number.isInteger(opts.height)) body.height = opts.height
++    // Igual que Baileys: si no se pasaron dimensiones, se leen de la cabecera de la imagen.
++    // Sin width/height WhatsApp recorta la vista previa o no descarga la imagen.
++    if (type === 'image' && !(body.width > 0 && body.height > 0)) {
++      const size = imageSize(data)
++      if (size) {
++        body.width = size.width
++        body.height = size.height
++      }
++    }
+     if (Number.isInteger(opts.seconds) && (type === 'audio' || type === 'video')) body.seconds = opts.seconds
+     if (type === 'audio' && opts.waveform) body.waveform = Buffer.from(opts.waveform)
+     if (type === 'video' && (opts.gif || opts.gifPlayback)) body.gifPlayback = true
+diff --git a/tests/image-size.test.js b/tests/image-size.test.js
+new file mode 100644
+index 0000000..5432fea
+--- /dev/null
++++ b/tests/image-size.test.js
+@@ -0,0 +1,95 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import mediaMixin from '../src/media.js'
++import { imageSize } from '../src/image.js'
++import { makeState } from './helpers/state.js'
++
++const jpeg = (width, height) => {
++  const sof = Buffer.alloc(19)
++  sof.writeUInt16BE(0xffc0, 0)
++  sof.writeUInt16BE(17, 2)
++  sof[4] = 8
++  sof.writeUInt16BE(height, 5)
++  sof.writeUInt16BE(width, 7)
++  sof[9] = 3
++  const app0 = Buffer.alloc(4)
++  app0.writeUInt16BE(0xffe0, 0)
++  app0.writeUInt16BE(2, 2)
++  return Buffer.concat([Buffer.from([0xff, 0xd8]), app0, sof, Buffer.from([0xff, 0xd9])])
++}
++
++const png = (width, height) => {
++  const buffer = Buffer.alloc(33)
++  buffer.writeUInt32BE(0x89504e47, 0)
++  buffer.writeUInt32BE(0x0d0a1a0a, 4)
++  buffer.writeUInt32BE(13, 8)
++  buffer.write('IHDR', 12, 'ascii')
++  buffer.writeUInt32BE(width, 16)
++  buffer.writeUInt32BE(height, 20)
++  return buffer
++}
++
++const gif = (width, height) => {
++  const buffer = Buffer.alloc(13)
++  buffer.write('GIF89a', 0, 'ascii')
++  buffer.writeUInt16LE(width, 6)
++  buffer.writeUInt16LE(height, 8)
++  return buffer
++}
++
++const webp = (width, height) => {
++  const buffer = Buffer.alloc(30)
++  buffer.write('RIFF', 0, 'ascii')
++  buffer.writeUInt32LE(22, 4)
++  buffer.write('WEBP', 8, 'ascii')
++  buffer.write('VP8X', 12, 'ascii')
++  buffer.writeUInt32LE(10, 16)
++  const w = width - 1
++  const h = height - 1
++  buffer[24] = w & 0xff
++  buffer[25] = (w >> 8) & 0xff
++  buffer[26] = (w >> 16) & 0xff
++  buffer[27] = h & 0xff
++  buffer[28] = (h >> 8) & 0xff
++  buffer[29] = (h >> 16) & 0xff
++  return buffer
++}
++
++test('image: detecta dimensiones de JPEG, PNG, GIF y WebP', () => {
++  assert.deepEqual(imageSize(jpeg(1280, 720)), { width: 1280, height: 720 })
++  assert.deepEqual(imageSize(png(1920, 1080)), { width: 1920, height: 1080 })
++  assert.deepEqual(imageSize(gif(320, 240)), { width: 320, height: 240 })
++  assert.deepEqual(imageSize(webp(800, 600)), { width: 800, height: 600 })
++})
++
++test('image: devuelve null con cabeceras incompletas o formatos desconocidos', () => {
++  assert.equal(imageSize(null), null)
++  assert.equal(imageSize(Buffer.from([0xff, 0xd8, 0xff])), null)
++  assert.equal(imageSize(Buffer.from('no soy una imagen')), null)
++  assert.equal(imageSize(Buffer.from([0xff, 0xd8, 0xff, 0xda, 0x00, 0x02])), null)
++})
++
++const make = (extra = {}) => Object.assign({}, mediaMixin, {
++  auth: { state: makeState(), save() {} },
++  maxMediaBytes: 1024 * 1024,
++  maxFileBytes: 2 * 1024 * 1024,
++  mediaConnCache: null,
++  deliver: async (...args) => ({ key: { id: 'x' }, message: args[1] }),
++  uploadMedia: async () => ({ url: 'u', directPath: 'd', mediaKey: Buffer.alloc(32), fileEncSha256: Buffer.alloc(32), fileSha256: Buffer.alloc(32), fileLength: 4 }),
++  ...extra
++})
++
++test('media: sendMedia completa width/height de la imagen cuando no se los pasan', async () => {
++  const sock = make()
++  const result = await sock.sendMedia('5491100000002', { image: png(640, 480) })
++  assert.equal(result.message.imageMessage.width, 640)
++  assert.equal(result.message.imageMessage.height, 480)
++
++  const explicit = await sock.sendMedia('5491100000002', { image: png(640, 480), width: 12, height: 34 })
++  assert.equal(explicit.message.imageMessage.width, 12)
++  assert.equal(explicit.message.imageMessage.height, 34)
++
++  const unknown = await sock.sendMedia('5491100000002', { image: Buffer.from('sin cabecera') })
++  assert.equal(unknown.message.imageMessage.width, undefined)
++  assert.equal(unknown.message.imageMessage.height, undefined)
++})
+-- 
+2.43.0
+
