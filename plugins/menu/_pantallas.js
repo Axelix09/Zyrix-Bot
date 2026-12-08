@@ -3,7 +3,8 @@ import { bot, cfg } from '../../src/contexto.js'
 import { duracion, chica } from '../../src/ui.js'
 import { totalComandos, buscarComando } from './_catalogo.js'
 import { principal, directorio, paginaCategoria, detalle, todoEnTexto } from './_texto.js'
-import { IMAGENES, imagenCategoria, enviarTexto, enviarImagenConTexto, conRespaldo, LIMITE_CAPTION } from './_envio.js'
+import { botonLista, seccionesComandos } from './_botones.js'
+import { IMAGENES, imagenCategoria, enviarTexto, enviarImagenConTexto, enviarInteractivo, conRespaldo, LIMITE_CAPTION } from './_envio.js'
 
 const datos = (m, categorias, p) => ({
   usuario: m.pushName || chica('usuario'),
@@ -37,9 +38,14 @@ export const enviarCategoria = (m, cat, p) => {
 }
 
 
+// El selector de comandos va sin imagen: el interactivo con foto subida no llegaba a algunos
+// clientes, y así el texto sí se entrega con la lista de botones.
 export const enviarLista = (m, cat, p) => {
   const texto = `${cat.emoji} ${cat.titulo}\n${chica('tocá un comando para ver cómo se usa.')}`
-  return conRespaldo('la lista de comandos', () => enviarImagenConTexto(m, imagenCategoria(cat.clave), texto), () => enviarTexto(m, paginaCategoria({ cat, p })))
+  return conRespaldo('la lista de comandos', () => enviarInteractivo(m, {
+    texto,
+    botones: [botonLista(`📋 ${chica('comandos')}`, seccionesComandos(cat, cat.comandos, p))]
+  }), () => enviarTexto(m, paginaCategoria({ cat, p })))
 }
 
 export const enviarTodo = (m, categorias, p) => enviarTexto(m, todoEnTexto({ ...datos(m, categorias, p), categorias }))
