@@ -20,14 +20,16 @@ const datos = (m, categorias, p) => ({
 // El texto del menú y la lista de categorías viajan en el cuerpo del interactivo, nunca en el
 // caption de la foto (WhatsApp recorta los captions largos). La foto va en su propio mensaje.
 export const enviarPrincipal = (m, categorias, p) => {
-  const texto = principal({ ...datos(m, categorias, p), claves: categorias.map((c) => `${c.emoji} ${c.clave}`) })
+  const base = datos(m, categorias, p)
+  const claves = categorias.map((c) => `${c.emoji} ${c.clave}`)
   return conRespaldo('el menú', async () => {
     await enviarFoto(m, IMAGENES.principal)
+    // Las categorías viven solo en el selector: el cuerpo no las repite.
     return enviarInteractivo(m, {
-      texto,
+      texto: principal(base),
       botones: [botonLista(`📂 ${chica('categorías')}`, seccionesCategorias(categorias, p))]
     })
-  }, () => enviarTexto(m, texto))
+  }, () => enviarTexto(m, principal({ ...base, claves })))
 }
 
 export const enviarDirectorio = (m, categorias, p) => {
