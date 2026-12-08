@@ -56,8 +56,8 @@ export const tarjeta = (r, tipo) =>
     detalles: [r.author && `👤 ${r.author}`, `⏱ ${r.duration}${r.quality ? ` · ${r.quality}` : ''}`]
   })
 
-// La vista previa es la miniatura como imagen real con la ficha en el caption: se ve siempre,
-// a diferencia de la tarjeta externalAdReply, que WhatsApp no renderiza en cuentas normales.
+// La vista previa es la miniatura como imagen real con la ficha en el caption: se ve siempre y
+// no depende de tarjetas de enlace, que WhatsApp no renderiza en cuentas normales.
 const publicar = async (m, texto, foto) => {
   if (!foto) {
     error('[youtube] no pude bajar la miniatura; mando la ficha como texto')
