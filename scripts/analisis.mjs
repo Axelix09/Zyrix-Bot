@@ -1,5 +1,5 @@
 // Zyrix Bot © Axelix09
-// Análisis global de módulos: imports rotos y archivos nunca importados.
+// Análisis global de módulos: imports rotos, exports con nombre faltantes y archivos nunca importados.
 // Uso: npm run analisis
 import fs from 'node:fs'
 import path from 'node:path'
@@ -48,6 +48,36 @@ const resolverRelativo = (desde, spec) => {
   return null
 }
 
+// Imports (y re-exports) con nombre: si el destino no exporta ese nombre, el módulo no carga.
+const NOMBRES_DESDE_RE = /(?:^|[^\w.$])(?:import|export)\s*\{([^}]*)\}\s*from\s*['"]([^'"]+)['"]/g
+const EXPORT_DECL_RE = /(?:^|[^\w.$])export\s+(?:async\s+function|function|const|let|var|class)\s+([A-Za-z_$][\w$]*)/g
+const EXPORT_LISTA_RE = /(?:^|[^\w.$])export\s*\{([^}]*)\}(?!\s*from)/g
+const EXPORT_DESDE_RE = /(?:^|[^\w.$])export\s*\{([^}]*)\}\s*from\s*['"][^'"]+['"]/g
+const EXPORT_ESTRELLA_RE = /(?:^|[^\w.$])export\s*\*\s*from\s*['"]/
+
+// 'a, b as c' → ['a', 'b as c'] ya partido en [original, alias]
+const partesDeLista = (lista) => lista
+  .split(',')
+  .map((parte) => parte.trim().split(/\s+as\s+/))
+  .filter(([nombre]) => Boolean(nombre))
+
+const exportadosDe = (() => {
+  const cache = new Map()
+  return (archivo) => {
+    if (cache.has(archivo)) return cache.get(archivo)
+    const codigo = fs.readFileSync(archivo, 'utf8')
+    const nombres = new Set()
+    for (const m of codigo.matchAll(EXPORT_DECL_RE)) nombres.add(m[1])
+    for (const m of codigo.matchAll(EXPORT_LISTA_RE)) for (const [nombre, alias] of partesDeLista(m[1])) nombres.add(alias || nombre)
+    for (const m of codigo.matchAll(EXPORT_DESDE_RE)) for (const [nombre, alias] of partesDeLista(m[1])) nombres.add(alias || nombre)
+    // Un 'export *' puede reexportar cualquier cosa: no se puede afirmar que falte un nombre.
+    const abierto = EXPORT_ESTRELLA_RE.test(codigo)
+    const resultado = { nombres, abierto }
+    cache.set(archivo, resultado)
+    return resultado
+  }
+})()
+
 const archivos = await recorrer(RAIZ)
 const relativos = new Set(archivos.map((a) => path.relative(RAIZ, a).split(path.sep).join('/')))
 const importados = new Set([path.relative(RAIZ, ENTRADA).split(path.sep).join('/'), ...archivos.filter((a) => esTest(path.relative(RAIZ, a))).map((a) => path.relative(RAIZ, a).split(path.sep).join('/'))])
@@ -79,6 +109,24 @@ for (const archivo of archivos) {
     }
     const relDestino = path.relative(RAIZ, destino).split(path.sep).join('/')
     if (relDestino.endsWith('.js') || relDestino.endsWith('.mjs')) importados.add(relDestino)
+  }
+}
+
+const sinExport = []
+for (const archivo of archivos) {
+  const codigo = await fs.promises.readFile(archivo, 'utf8')
+  const relativo = path.relative(RAIZ, archivo).split(path.sep).join('/')
+  for (const m of codigo.matchAll(NOMBRES_DESDE_RE)) {
+    const spec = m[2]
+    if (!spec.startsWith('.')) continue
+    const destino = resolverRelativo(archivo, spec)
+    if (!destino) continue // ya se reporta como import roto
+    const { nombres, abierto } = exportadosDe(destino)
+    if (abierto) continue
+    const relDestino = path.relative(RAIZ, destino).split(path.sep).join('/')
+    for (const [nombre] of partesDeLista(m[1])) {
+      if (!nombres.has(nombre)) sinExport.push(`${relativo} → '${nombre}' no lo exporta ${relDestino}`)
+    }
   }
 }
 
@@ -119,6 +167,11 @@ if (rotos.length) {
   console.error(`\n❌ Imports rotos (${rotos.length}):`)
   for (const roto of rotos) console.error(`   ${roto}`)
 }
+if (sinExport.length) {
+  fallo = true
+  console.error(`\n❌ Exports con nombre faltantes (${sinExport.length}):`)
+  for (const faltante of sinExport) console.error(`   ${faltante}`)
+}
 if (huerfanos.length) {
   fallo = true
   console.error(`\n⚠️  Archivos que nadie importa ni autocarga (${huerfanos.length}):`)
@@ -130,6 +183,6 @@ if (duplicados.length) {
   for (const d of duplicados) console.error(`   ${d}`)
 }
 if (!fallo) {
-  console.log(`✅ ${relativos.size} archivos analizados: sin imports rotos, huérfanos ni comandos duplicados.`)
+  console.log(`✅ ${relativos.size} archivos analizados: sin imports rotos, sin exports faltantes, sin huérfanos ni comandos duplicados.`)
 }
 process.exit(fallo ? 1 : 0)
