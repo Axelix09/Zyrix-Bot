@@ -3,8 +3,8 @@ import { bot, cfg } from '../../src/contexto.js'
 import { duracion, chica } from '../../src/ui.js'
 import { totalComandos, buscarComando } from './_catalogo.js'
 import { principal, directorio, paginaCategoria, detalle, todoEnTexto } from './_texto.js'
-import { botonLista, seccionesComandos } from './_botones.js'
-import { IMAGENES, imagenCategoria, enviarTexto, enviarImagenConTexto, enviarInteractivo, conRespaldo, LIMITE_CAPTION } from './_envio.js'
+import { botonLista, seccionesCategorias, seccionesComandos } from './_botones.js'
+import { IMAGENES, imagenCategoria, enviarTexto, enviarImagenConTexto, enviarInteractivo, conRespaldo } from './_envio.js'
 
 const datos = (m, categorias, p) => ({
   usuario: m.pushName || chica('usuario'),
@@ -17,11 +17,15 @@ const datos = (m, categorias, p) => ({
   p
 })
 
-// La foto con el texto en el caption es el único formato que WhatsApp entrega siempre: el
-// interactivo con la imagen subida no llegaba a algunos clientes. Las categorías van en el texto.
+// El menú sale con la foto y la lista interactiva de categorías. Si el interactivo falla,
+// el respaldo manda la misma foto con el texto completo (las categorías ya van escritas).
 export const enviarPrincipal = (m, categorias, p) => {
   const texto = principal({ ...datos(m, categorias, p), claves: categorias.map((c) => `${c.emoji} ${c.clave}`) })
-  return conRespaldo('el menú', () => enviarImagenConTexto(m, IMAGENES.principal, texto), () => enviarTexto(m, texto))
+  return conRespaldo('el menú', () => enviarInteractivo(m, {
+    imagen: IMAGENES.principal,
+    texto,
+    botones: [botonLista(`📂 ${chica('categorías')}`, seccionesCategorias(categorias, p))]
+  }), () => enviarImagenConTexto(m, IMAGENES.principal, texto))
 }
 
 export const enviarDirectorio = (m, categorias, p) => {
@@ -30,10 +34,7 @@ export const enviarDirectorio = (m, categorias, p) => {
 }
 
 export const enviarCategoria = (m, cat, p) => {
-  const texto = paginaCategoria({ cat, p })
-  // El caption de la imagen se corta en 1024: si la página con descripciones no entra,
-  // sale la lista pelada para que la foto y el texto viajen juntos en un solo mensaje.
-  const pagina = [...texto].length > LIMITE_CAPTION ? paginaCategoria({ cat, p, largo: 0 }) : texto
+  const pagina = paginaCategoria({ cat, p })
   return conRespaldo('la categoría', () => enviarImagenConTexto(m, imagenCategoria(cat.clave), pagina), () => enviarTexto(m, pagina))
 }
 
