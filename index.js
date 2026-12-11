@@ -1,4 +1,5 @@
 // Zyrix Bot © Axelix09
+import { limpiarHuerfanos } from './src/tmpdir.js'
 import fs from 'node:fs'
 import path from 'node:path'
 import { start, promptPhone } from '@axel-dev09/zyrix'
@@ -20,6 +21,7 @@ process.on('uncaughtException', (e) => error(e?.message || String(e)))
 process.on('exit', guardarTodo)
 
 info('Iniciando Zyrix Bot...')
+limpiarHuerfanos()
 
 if (!mongoActivo()) aviso('MongoDB no está configurado: los datos se guardan en JSON local')
 if (!config.duenos?.length) aviso('No hay dueños en src/config.js: los comandos de owner van a rechazar a todos.')
