@@ -3,6 +3,7 @@ import { grupo } from '../../src/settings.js'
 import { arroba } from '../../src/ui.js'
 import { esBot, usuario, identidad, fotoPerfil, candidatosFoto } from '../../src/util.js'
 import { sock, cfg } from '../../src/contexto.js'
+import { luxBin } from '../../src/scrapers/_lux.js'
 
 const esBloqueadoAlEntrar = (a, p) => {
   if (a.baneados?.length) {
@@ -74,6 +75,17 @@ const alCambiar = async ({ id, action, participants, participantsInfo }) => {
     .replaceAll('{usuario}', elegibles.map(arroba).join(', '))
     .replaceAll('{grupo}', meta?.subject || 'el grupo')
     .replaceAll('{total}', String(meta?.participants?.length ?? '?'))
+  const tarjeta = await luxBin(action === 'add' ? '/api/canvas/welcome/render' : '/api/canvas/goodbye/render', {
+    username: usuario(elegibles[0]),
+    group: meta?.subject || 'el grupo',
+    avatar: foto
+  }, 20000).catch(() => null)
+  if (tarjeta) {
+    await sock.sendImage(id, tarjeta, { caption: texto, mentions: elegibles }).catch(async () => {
+      await sock.sendText(id, texto, { mentions: elegibles }).catch(() => {})
+    })
+    return
+  }
   await sock.sendImage(id, { url: foto }, { caption: texto, mentions: elegibles }).catch(async () => {
     await sock.sendText(id, texto, { mentions: elegibles }).catch(() => {})
   })
