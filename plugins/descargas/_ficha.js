@@ -17,6 +17,7 @@ export const PLATAFORMAS = {
   an1: { icono: '🎮', nombre: 'AN1' },
   libros: { icono: '📚', nombre: 'Libros' },
   deezer: { icono: '🎧', nombre: 'Deezer' },
+  spotify: { icono: '🎵', nombre: 'Spotify' },
   github: { icono: '📂', nombre: 'GitHub' },
   npm: { icono: '📦', nombre: 'npm' },
   kick: { icono: '🟩', nombre: 'Kick' },
