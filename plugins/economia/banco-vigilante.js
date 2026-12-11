@@ -17,7 +17,7 @@ export default {
         if (!res || !res.chat) continue
         const jid = `${id}@s.whatsapp.net`
         if (res.tipo === 'renovado') {
-          await sock.sendText(res.chat, `🔄 ${arroba(jid)}: ${chica(`se renovó tu protección bancaria por 1h (-${dinero(res.costo)}).`)}`, { mentions: [jid] }).catch(noop)
+          await sock.sendText(jid, `🔄 ${chica(`se renovó tu protección bancaria por 1h (-${dinero(res.costo)}).`)}`).catch(noop)
         } else if (res.tipo === 'vencido') {
           const razon = res.autoFallido
             ? `no te alcanzó para renovar el banco. Tus ${dinero(res.monto)} volvieron a tu mano.`
