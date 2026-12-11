@@ -23,7 +23,7 @@ export async function luxBin(ruta, params = {}, ms = 60000) {
     throw new Error(`LuxInfinity no respondió: ${e.message}`)
   })
   const tipo = (res.headers.get('content-type') || '').toLowerCase()
-  if (!tipo.startsWith('image/')) {
+  if (!tipo.startsWith('image/') && !tipo.startsWith('audio/')) {
     const json = await res.json().catch(() => null)
     throw new Error(json?.message || `LuxInfinity respondió ${res.status}`)
   }
