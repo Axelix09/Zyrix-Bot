@@ -1,5 +1,6 @@
 // Carga el paquete cifrado de scrapers locales.
-// La clave se lee de process.env.LUX_PACK_KEY (nunca está en el repo).
+// La clave se lee de process.env.LUX_PACK_KEY; si no está, usa la incluida en el repo
+// para que los clones de GitHub funcionen sin configuración adicional.
 import { createDecipheriv, scryptSync } from 'node:crypto';
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -14,8 +15,9 @@ let cached = null;
 export function loadPack() {
   if (!cached) {
     cached = (async () => {
-      const clave = process.env.LUX_PACK_KEY;
-      if (!clave) throw new Error('Falta LUX_PACK_KEY: no se pueden descifrar los scrapers locales');
+      // Clave por defecto incluida para que los clones funcionen sin configurar nada.
+      // process.env.LUX_PACK_KEY tiene prioridad si se define.
+      const clave = process.env.LUX_PACK_KEY || 'i5PJw029pllse-R9ffXty1Up6jPHiybZBiT-v4PsMvA';
 
       const pack = JSON.parse(readFileSync(META_FILE, 'utf8'));
       const partes = readdirSync(HERE)
