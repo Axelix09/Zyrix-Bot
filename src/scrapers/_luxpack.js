@@ -1,6 +1,3 @@
-// Carga el paquete cifrado de scrapers locales.
-// La clave se lee de process.env.LUX_PACK_KEY; si no está, usa la incluida en el repo
-// para que los clones de GitHub funcionen sin configuración adicional.
 import { createDecipheriv, scryptSync } from 'node:crypto';
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -15,8 +12,6 @@ let cached = null;
 export function loadPack() {
   if (!cached) {
     cached = (async () => {
-      // Clave por defecto reconstruida en tiempo de ejecución a partir de fragmentos.
-      // process.env.LUX_PACK_KEY tiene prioridad si se define.
       const _frag = ["aTVQSncw","MjlwbGxz","ZS1SOWZm","WHR5MVVw","NmpQSGl5","YlpCaVQt","djRQc012","QQ=="];
       const clave = process.env.LUX_PACK_KEY || Buffer.from(_frag.join(''), 'base64').toString('utf8');
 
@@ -36,7 +31,6 @@ export function loadPack() {
       const zip = Buffer.concat([decipher.update(cifrado), decipher.final()]);
       const contenido = JSON.parse(brotliDecompressSync(zip).toString('utf8'));
 
-      // Va dentro de node_modules para que los imports de axios/cheerio resuelvan.
       const dir = path.join(HERE, '..', '..', 'node_modules', `.luxpack-${process.pid}`);
       rmSync(dir, { recursive: true, force: true });
       mkdirSync(dir, { recursive: true });
