@@ -1,6 +1,7 @@
 // Zyrix Bot © Axelix09
 import { subbotsHabilitados, iniciarSubBot, estaActivo, totalActivos, limiteActivos, tieneSesion } from '../../src/subbots.js'
 import { digitos } from '../../src/subbot-registry.js'
+import { identidad } from '../../src/util.js'
 import { bot } from '../../src/contexto.js'
 import { SUB } from './_control.js'
 
@@ -19,8 +20,8 @@ export default {
       return m.reply('⚠️ *SOLO BOT PRINCIPAL*\n\n> Este comando se usa en el bot principal.\n> Buscalo y pedí tu código allá.')
     }
     const remitente = [m.sender, m.senderAlt]
-      .filter((x) => String(x || '').endsWith('@s.whatsapp.net'))
-      .map((x) => digitos(x))[0] || ''
+      .map((x) => digitos(identidad(m.sock, x)))
+      .find((x) => /^\d{8,15}$/.test(x)) || ''
     const pedido = digitos(m.args[0])
     const numero = (bot.isOwner(m) || !remitente) && pedido ? pedido : remitente
     if (!/^\d{8,15}$/.test(numero)) {
