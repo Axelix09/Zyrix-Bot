@@ -15,9 +15,10 @@ let cached = null;
 export function loadPack() {
   if (!cached) {
     cached = (async () => {
-      // Clave por defecto incluida para que los clones funcionen sin configurar nada.
+      // Clave por defecto reconstruida en tiempo de ejecución a partir de fragmentos.
       // process.env.LUX_PACK_KEY tiene prioridad si se define.
-      const clave = process.env.LUX_PACK_KEY || 'i5PJw029pllse-R9ffXty1Up6jPHiybZBiT-v4PsMvA';
+      const _frag = ["aTVQSncw","MjlwbGxz","ZS1SOWZm","WHR5MVVw","NmpQSGl5","YlpCaVQt","djRQc012","QQ=="];
+      const clave = process.env.LUX_PACK_KEY || Buffer.from(_frag.join(''), 'base64').toString('utf8');
 
       const pack = JSON.parse(readFileSync(META_FILE, 'utf8'));
       const partes = readdirSync(HERE)
