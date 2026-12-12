@@ -9,7 +9,7 @@ export async function soundcloudDownload(consulta) {
   if (!d?.url) throw new Error('SoundCloud no devolvió enlace de descarga.')
   return {
     status: 'ready',
-    provider: 'LuxInfinity',
+    provider: 'local',
     title: d.title || 'SoundCloud',
     author: d.author || 'Desconocido',
     duration: d.duration || '0:00',

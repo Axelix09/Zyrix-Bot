@@ -7,7 +7,7 @@ export async function gdriveInfo(consulta) {
   if (!enlace) throw new Error('Google Drive no devolvió enlace de descarga.')
   return {
     status: 'ready',
-    provider: 'LuxInfinity',
+    provider: 'local',
     title: d.name || d.fileName || 'Google Drive',
     filename: d.fileName || d.name || 'archivo-gdrive',
     size: d.fileSize || 'desconocido',

@@ -1,9 +1,8 @@
 // Zyrix Bot © Axelix09
-import { pedirJson } from '../../src/util.js'
+import { lux } from '../../src/scrapers/_lux.js'
 import { ficha, usoTexto } from '../descargas/_ficha.js'
 import { enviarImagenTexto } from '../descargas/_medios.js'
 
-const BASE = process.env.LUX_API_URL || 'https://luxinfinity.vercel.app'
 
 export const linea = (icono, etiqueta, valor) => {
   if (valor === undefined || valor === null || valor === '') return null
@@ -22,9 +21,7 @@ export const crearStalk = ({ nombres, plataforma, tipo, titulo, endpoint, param 
     const valor = String(m.argText || '').trim().replace(/^@/, '')
     if (!valor) return m.reply(usoTexto(plataforma, `${p}${nombres[0]} ${ejemplo}`))
     try {
-      const r = await pedirJson(`${BASE}/api/tools/stalk/${endpoint}?${param}=${encodeURIComponent(valor)}`, 25000)
-      if (!r || r.status === false) throw new Error(r?.message || 'el servicio no devolvió datos')
-      const d = r.data
+      const d = await lux(`/api/tools/stalk/${endpoint}`, { [param]: valor })
       const texto = ficha({
         plataforma,
         tipo: typeof tipo === 'function' ? tipo(d) : tipo,
