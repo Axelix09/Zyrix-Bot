@@ -1,5 +1,5 @@
 // Zyrix Bot © Axelix09
-import { pausarSubBot, estaActivo } from '../../src/subbots.js'
+import { pausarSubBot, estaActivo, listaActivos } from '../../src/subbots.js'
 import { bot } from '../../src/contexto.js'
 import { SUB, esDueno, numeroPedido } from './_control.js'
 
@@ -13,7 +13,11 @@ export default {
   ejecutar: async (m) => {
     let numero = numeroPedido(m)
     if (m.sock.isSubBot && !numero) numero = m.sock.subbotNumero
-    if (!/^\d{8,15}$/.test(numero)) return m.reply('❓ *FALTA EL NÚMERO*\n\n> Usá: %stopbot <numero>\n> Desde tu sub-bot, sin número pausa el tuyo.')
+    if (!numero) {
+      const propio = listaActivos().find((n) => esDueno(m, n))
+      if (propio) numero = propio
+    }
+    if (!/^\d{8,15}$/.test(numero)) return m.reply('ℹ️ No tenés un sub-bot activo para pausar.')
     if (m.sock.isSubBot && numero !== m.sock.subbotNumero && !bot.isOwner(m)) {
       return m.reply('🚧 *NO CORRESPONDE*\n\n> Desde un sub-bot solo podés pausar el tuyo.\n> Los demás los gestiona el dueño del bot principal.')
     }
