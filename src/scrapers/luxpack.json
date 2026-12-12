@@ -1,0 +1,8 @@
+{
+  "v": 3,
+  "alg": "aes-256-gcm+scrypt+brotli",
+  "salt": "0fdTBGysJWRFtJXtFqZhdQ==",
+  "iv": "1XdS6hGPBT0773rI",
+  "tag": "OStbFOOO6CPszvl5q2ynFg==",
+  "parts": 11
+}
